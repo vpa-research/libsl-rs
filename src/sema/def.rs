@@ -712,6 +712,9 @@ pub enum LocalKind {
 
     /// A local variable of a contract.
     Contract,
+
+    /// A quantifier variable of a predicate.
+    Quantifier,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

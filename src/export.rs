@@ -1659,6 +1659,9 @@ impl Display for PredDisplay<'_> {
             }),
 
             ast::PredKind::If(p) => write!(f, "{}", p.display_with_opts(self.libsl, self.opts)),
+            ast::PredKind::Cancel(p) => write!(f, "{}", p.display_with_opts(self.libsl, self.opts)),
+            ast::PredKind::For(p) => write!(f, "{}", p.display_with_opts(self.libsl, self.opts)),
+            ast::PredKind::Exists(p) => write!(f, "{}", p.display_with_opts(self.libsl, self.opts)),
 
             ast::PredKind::Expr(expr_id) => self.opts.fmt_branch(f, |f| {
                 write!(f, "{}", self.libsl.exprs[*expr_id].display(self.libsl))?;
@@ -1754,6 +1757,60 @@ impl Display for PredIfDisplay<'_> {
         }
 
         Ok(())
+    }
+}
+
+make_display_struct!(
+    PredCancelDisplay { p } for ast::PredCancel
+    where opts: PredDisplayOpts,
+);
+
+impl Display for PredCancelDisplay<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // silence #[warn(unused)].
+        let _ = self.p;
+
+        write!(f, "cancel")?;
+
+        if !matches!(self.opts, PredDisplayOpts::ExprLike) {
+            write!(f, ";")?;
+        }
+
+        Ok(())
+    }
+}
+
+make_display_struct!(
+    PredForDisplay { p } for ast::PredFor
+    where opts: PredDisplayOpts,
+);
+
+impl Display for PredForDisplay<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "for ({} in {}) {}",
+            self.p.name,
+            self.libsl.exprs[self.p.domain].display(self.libsl),
+            self.libsl.preds[self.p.body].display_with_opts(self.libsl, self.opts),
+        )
+    }
+}
+
+make_display_struct!(
+    PredExistsDisplay { p } for ast::PredExists
+    where opts: PredDisplayOpts,
+);
+
+impl Display for PredExistsDisplay<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "for ({} in {}) {}",
+            self.p.name,
+            self.libsl.exprs[self.p.domain].display(self.libsl),
+            self.libsl.preds[self.p.body].display_with_opts(self.libsl, self.opts),
+        )
     }
 }
 
@@ -1923,6 +1980,7 @@ impl Display for StmtDisplay<'_> {
             ast::StmtKind::If(s) => write!(f, "{}", s.display(self.libsl)),
             ast::StmtKind::Assign(s) => write!(f, "{}", s.display(self.libsl)),
             ast::StmtKind::Cancel(s) => write!(f, "{}", s.display(self.libsl)),
+            ast::StmtKind::For(s) => write!(f, "{}", s.display(self.libsl)),
             ast::StmtKind::Expr(expr_id) => {
                 write!(f, "{};", self.libsl.exprs[*expr_id].display(self.libsl))
             }
@@ -2009,6 +2067,33 @@ impl Display for StmtCancelDisplay<'_> {
         let _ = self.s;
 
         write!(f, "cancel;")
+    }
+}
+
+make_display_struct!(StmtForDisplay { s } for ast::StmtFor);
+
+impl Display for StmtForDisplay<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "for ({} in {}) ",
+            self.s.name,
+            self.libsl.exprs[self.s.domain].display(self.libsl),
+        )?;
+
+        display_list(
+            f,
+            ("{", "", "}"),
+            false,
+            false,
+            self.s.body.iter().map(|&stmt_id| {
+                move |f: &mut dyn fmt::Write| {
+                    write!(f, "{}", self.libsl.stmts[stmt_id].display(self.libsl))
+                }
+            }),
+        )?;
+
+        Ok(())
     }
 }
 

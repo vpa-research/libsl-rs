@@ -2806,6 +2806,11 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
                 ..
             } => Requirement::MustHave("a contract variable"),
 
+            VariableKind::Local {
+                kind: LocalKind::Quantifier,
+                ..
+            } => unreachable!("quantifier variables have not decl_ids"),
+
             VariableKind::Field { of, .. }
                 if self.ctx.sema.name_res.defs[of].kind.as_struct().is_some() =>
             {
@@ -2849,6 +2854,92 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
 
             Requirement::None => {}
         }
+    }
+
+    // Returns the element type.
+    fn check_iterable_domain_ty(&mut self, what: impl Display, ty_id: TyId, loc: &Loc) -> TyId {
+        match self.ctx.sema.tyck.tys[ty_id] {
+            Ty::Error => self.ctx.sema.tyck.builtin.error,
+
+            Ty::Ctor(ConstructedTy { ctor, ref args })
+                if ctor == self.ctx.sema.name_res.prelude_defs.array =>
+            {
+                args[0]
+            }
+
+            Ty::Ctor(ConstructedTy { ctor, ref args })
+                if ctor == self.ctx.sema.name_res.prelude_defs.set =>
+            {
+                args[0]
+            }
+
+            _ => {
+                self.result = Err(SemaError);
+                self.diag.emit(
+                    Diag::err()
+                        .at(loc.clone())
+                        .with_msg(format!(
+                            "{what} must be a set or an array, got `{}`",
+                            self.ctx.sema.format_ty(ty_id),
+                        ))
+                        .with_label(Label::primary(loc.clone()).with_msg(format!(
+                            "this expression has type `{}`",
+                            self.ctx.sema.format_ty(ty_id),
+                        )))
+                        .build(),
+                );
+
+                self.ctx.sema.tyck.builtin.error
+            }
+        }
+    }
+
+    fn check_cancel(&mut self, what: &str, enclosing_fn_def_id: DefId, loc: &Loc) {
+        let enclosing_fn = self
+            .ctx
+            .sema
+            .name_res
+            .def::<DefFunction>(enclosing_fn_def_id);
+
+        if let FunctionKind::Fun { of } = enclosing_fn.kind
+            && let Some(of) = of
+            && let DefKind::Automaton(_) = self.ctx.sema.name_res.defs[of].kind
+        {
+            // allowed.
+        } else {
+            self.result = Err(SemaError);
+            self.diag.emit(
+                Diag::err()
+                    .at(loc.clone())
+                    .with_msg(format!("{what} is only allowed in automaton functions"))
+                    .with_label(Label::primary(loc.clone()))
+                    .build(),
+            );
+        }
+    }
+
+    fn check_quantifier_pred(
+        &mut self,
+        what: &str,
+        pred: &'ast ast::Pred,
+        domain: ExprId,
+        body: PredId,
+    ) {
+        let domain_ty_id = self.tyck_expr(domain, ExprCkCtx::empty());
+        let domain_ty_id = self
+            .solve_ty(domain_ty_id)
+            .unwrap_or(self.ctx.sema.tyck.builtin.error);
+
+        let elem_ty_id = self.check_iterable_domain_ty(
+            format_args!("{what} quantifier domain"),
+            domain_ty_id,
+            &self.ctx.sema.libsl.exprs[domain].loc,
+        );
+
+        let var_def_id = self.ctx.sema.name_res.quantifier_defs[pred.id];
+        self.ctx.sema.tyck.def_tys.insert(var_def_id, elem_ty_id);
+
+        self.tyck_pred(body);
     }
 }
 
@@ -3057,6 +3148,7 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
             ast::StmtKind::If(s) => self.tyck_stmt_if(stmt, s),
             ast::StmtKind::Assign(s) => self.tyck_stmt_assign(stmt, s),
             ast::StmtKind::Cancel(s) => self.tyck_stmt_cancel(stmt, s),
+            ast::StmtKind::For(s) => self.tyck_stmt_for(stmt, s),
             ast::StmtKind::Expr(expr_id) => self.tyck_stmt_expr(stmt, *expr_id),
         }
     }
@@ -3127,26 +3219,30 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
 
     fn tyck_stmt_cancel(&mut self, stmt: &'ast ast::Stmt, _s: &'ast ast::StmtCancel) {
         let enclosing_fn_def_id = self.ctx.sema.name_res.stmts[stmt.id].enclosing_fn;
-        let enclosing_fn = self
-            .ctx
-            .sema
-            .name_res
-            .def::<DefFunction>(enclosing_fn_def_id);
+        self.check_cancel(
+            "cancel statement",
+            enclosing_fn_def_id,
+            &self.ctx.sema.libsl.stmts[stmt.id].loc,
+        );
+    }
 
-        if let FunctionKind::Fun { of } = enclosing_fn.kind
-            && let Some(of) = of
-            && let DefKind::Automaton(_) = self.ctx.sema.name_res.defs[of].kind
-        {
-            // allowed.
-        } else {
-            self.result = Err(SemaError);
-            self.diag.emit(
-                Diag::err()
-                    .at(stmt.loc.clone())
-                    .with_msg("cancel statement is only allowed in automaton functions")
-                    .with_label(Label::primary(stmt.loc.clone()))
-                    .build(),
-            );
+    fn tyck_stmt_for(&mut self, stmt: &'ast ast::Stmt, s: &'ast ast::StmtFor) {
+        let domain_ty_id = self.tyck_expr(s.domain, ExprCkCtx::empty());
+        let domain_ty_id = self
+            .solve_ty(domain_ty_id)
+            .unwrap_or(self.ctx.sema.tyck.builtin.error);
+
+        let elem_ty_id = self.check_iterable_domain_ty(
+            "for loop domain",
+            domain_ty_id,
+            &self.ctx.sema.libsl.exprs[s.domain].loc,
+        );
+
+        let var_def_id = self.ctx.sema.name_res.loop_var_defs[stmt.id];
+        self.ctx.sema.tyck.def_tys.insert(var_def_id, elem_ty_id);
+
+        for &stmt_id in &s.body {
+            self.tyck_stmt(stmt_id);
         }
     }
 
@@ -3163,6 +3259,9 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
             ast::PredKind::Named(p) => self.tyck_pred_named(pred, p),
             &ast::PredKind::Decl(decl_id) => self.tyck_pred_decl(pred, decl_id),
             ast::PredKind::If(p) => self.tyck_pred_if(pred, p),
+            ast::PredKind::Cancel(p) => self.tyck_pred_cancel(pred, p),
+            ast::PredKind::For(p) => self.tyck_pred_for(pred, p),
+            ast::PredKind::Exists(p) => self.tyck_pred_exists(pred, p),
             &ast::PredKind::Expr(expr_id) => self.tyck_pred_expr(pred, expr_id),
         }
     }
@@ -3191,6 +3290,23 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
         if let Some(else_branch) = p.else_branch {
             self.tyck_pred(else_branch);
         }
+    }
+
+    fn tyck_pred_cancel(&mut self, pred: &'ast ast::Pred, _p: &'ast ast::PredCancel) {
+        let enclosing_fn_def_id = self.ctx.sema.name_res.preds[pred.id].enclosing_fn;
+        self.check_cancel(
+            "cancel predicate",
+            enclosing_fn_def_id,
+            &self.ctx.sema.libsl.preds[pred.id].loc,
+        )
+    }
+
+    fn tyck_pred_for(&mut self, pred: &'ast ast::Pred, p: &'ast ast::PredFor) {
+        self.check_quantifier_pred("for", pred, p.domain, p.body);
+    }
+
+    fn tyck_pred_exists(&mut self, pred: &'ast ast::Pred, p: &'ast ast::PredExists) {
+        self.check_quantifier_pred("exists", pred, p.domain, p.body);
     }
 
     fn tyck_pred_expr(&mut self, _pred: &'ast ast::Pred, expr_id: ExprId) {

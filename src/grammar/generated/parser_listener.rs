@@ -1065,6 +1065,42 @@ fn enter_ContractPredicateIf(&mut self, _ctx: &ContractPredicateIfContext<'input
  */
 fn exit_ContractPredicateIf(&mut self, _ctx: &ContractPredicateIfContext<'input>) { }
 /**
+ * Enter a parse tree produced by the {@code ContractPredicateCancel}
+ * labeled alternative in {@link LibSLParser#contractPredicate}.
+ * @param ctx the parse tree
+ */
+fn enter_ContractPredicateCancel(&mut self, _ctx: &ContractPredicateCancelContext<'input>) { }
+/**
+ * Exit a parse tree produced by the {@code ContractPredicateCancel}
+ * labeled alternative in {@link LibSLParser#contractPredicate}.
+ * @param ctx the parse tree
+ */
+fn exit_ContractPredicateCancel(&mut self, _ctx: &ContractPredicateCancelContext<'input>) { }
+/**
+ * Enter a parse tree produced by the {@code ContractPredicateFor}
+ * labeled alternative in {@link LibSLParser#contractPredicate}.
+ * @param ctx the parse tree
+ */
+fn enter_ContractPredicateFor(&mut self, _ctx: &ContractPredicateForContext<'input>) { }
+/**
+ * Exit a parse tree produced by the {@code ContractPredicateFor}
+ * labeled alternative in {@link LibSLParser#contractPredicate}.
+ * @param ctx the parse tree
+ */
+fn exit_ContractPredicateFor(&mut self, _ctx: &ContractPredicateForContext<'input>) { }
+/**
+ * Enter a parse tree produced by the {@code ContractPredicateExists}
+ * labeled alternative in {@link LibSLParser#contractPredicate}.
+ * @param ctx the parse tree
+ */
+fn enter_ContractPredicateExists(&mut self, _ctx: &ContractPredicateExistsContext<'input>) { }
+/**
+ * Exit a parse tree produced by the {@code ContractPredicateExists}
+ * labeled alternative in {@link LibSLParser#contractPredicate}.
+ * @param ctx the parse tree
+ */
+fn exit_ContractPredicateExists(&mut self, _ctx: &ContractPredicateExistsContext<'input>) { }
+/**
  * Enter a parse tree produced by the {@code ContractPredicateExpr}
  * labeled alternative in {@link LibSLParser#contractPredicate}.
  * @param ctx the parse tree
@@ -1149,6 +1185,42 @@ fn enter_PredicateIf(&mut self, _ctx: &PredicateIfContext<'input>) { }
  */
 fn exit_PredicateIf(&mut self, _ctx: &PredicateIfContext<'input>) { }
 /**
+ * Enter a parse tree produced by the {@code PredicateCancel}
+ * labeled alternative in {@link LibSLParser#predicate}.
+ * @param ctx the parse tree
+ */
+fn enter_PredicateCancel(&mut self, _ctx: &PredicateCancelContext<'input>) { }
+/**
+ * Exit a parse tree produced by the {@code PredicateCancel}
+ * labeled alternative in {@link LibSLParser#predicate}.
+ * @param ctx the parse tree
+ */
+fn exit_PredicateCancel(&mut self, _ctx: &PredicateCancelContext<'input>) { }
+/**
+ * Enter a parse tree produced by the {@code PredicateFor}
+ * labeled alternative in {@link LibSLParser#predicate}.
+ * @param ctx the parse tree
+ */
+fn enter_PredicateFor(&mut self, _ctx: &PredicateForContext<'input>) { }
+/**
+ * Exit a parse tree produced by the {@code PredicateFor}
+ * labeled alternative in {@link LibSLParser#predicate}.
+ * @param ctx the parse tree
+ */
+fn exit_PredicateFor(&mut self, _ctx: &PredicateForContext<'input>) { }
+/**
+ * Enter a parse tree produced by the {@code PredicateExists}
+ * labeled alternative in {@link LibSLParser#predicate}.
+ * @param ctx the parse tree
+ */
+fn enter_PredicateExists(&mut self, _ctx: &PredicateExistsContext<'input>) { }
+/**
+ * Exit a parse tree produced by the {@code PredicateExists}
+ * labeled alternative in {@link LibSLParser#predicate}.
+ * @param ctx the parse tree
+ */
+fn exit_PredicateExists(&mut self, _ctx: &PredicateExistsContext<'input>) { }
+/**
  * Enter a parse tree produced by the {@code PredicateExpr}
  * labeled alternative in {@link LibSLParser#predicate}.
  * @param ctx the parse tree
@@ -1180,6 +1252,36 @@ fn enter_ifPredicate(&mut self, _ctx: &IfPredicateContext<'input>) { }
  * @param ctx the parse tree
  */
 fn exit_ifPredicate(&mut self, _ctx: &IfPredicateContext<'input>) { }
+/**
+ * Enter a parse tree produced by {@link LibSLParser#cancelPredicate}.
+ * @param ctx the parse tree
+ */
+fn enter_cancelPredicate(&mut self, _ctx: &CancelPredicateContext<'input>) { }
+/**
+ * Exit a parse tree produced by {@link LibSLParser#cancelPredicate}.
+ * @param ctx the parse tree
+ */
+fn exit_cancelPredicate(&mut self, _ctx: &CancelPredicateContext<'input>) { }
+/**
+ * Enter a parse tree produced by {@link LibSLParser#forPredicate}.
+ * @param ctx the parse tree
+ */
+fn enter_forPredicate(&mut self, _ctx: &ForPredicateContext<'input>) { }
+/**
+ * Exit a parse tree produced by {@link LibSLParser#forPredicate}.
+ * @param ctx the parse tree
+ */
+fn exit_forPredicate(&mut self, _ctx: &ForPredicateContext<'input>) { }
+/**
+ * Enter a parse tree produced by {@link LibSLParser#existsPredicate}.
+ * @param ctx the parse tree
+ */
+fn enter_existsPredicate(&mut self, _ctx: &ExistsPredicateContext<'input>) { }
+/**
+ * Exit a parse tree produced by {@link LibSLParser#existsPredicate}.
+ * @param ctx the parse tree
+ */
+fn exit_existsPredicate(&mut self, _ctx: &ExistsPredicateContext<'input>) { }
 /**
  * Enter a parse tree produced by {@link LibSLParser#annotation}.
  * @param ctx the parse tree
@@ -1547,6 +1649,18 @@ fn enter_StmtCancel(&mut self, _ctx: &StmtCancelContext<'input>) { }
  */
 fn exit_StmtCancel(&mut self, _ctx: &StmtCancelContext<'input>) { }
 /**
+ * Enter a parse tree produced by the {@code StmtFor}
+ * labeled alternative in {@link LibSLParser#stmt}.
+ * @param ctx the parse tree
+ */
+fn enter_StmtFor(&mut self, _ctx: &StmtForContext<'input>) { }
+/**
+ * Exit a parse tree produced by the {@code StmtFor}
+ * labeled alternative in {@link LibSLParser#stmt}.
+ * @param ctx the parse tree
+ */
+fn exit_StmtFor(&mut self, _ctx: &StmtForContext<'input>) { }
+/**
  * Enter a parse tree produced by the {@code StmtExpr}
  * labeled alternative in {@link LibSLParser#stmt}.
  * @param ctx the parse tree
@@ -1614,16 +1728,6 @@ fn enter_AssigneeIndex(&mut self, _ctx: &AssigneeIndexContext<'input>) { }
  * @param ctx the parse tree
  */
 fn exit_AssigneeIndex(&mut self, _ctx: &AssigneeIndexContext<'input>) { }
-/**
- * Enter a parse tree produced by {@link LibSLParser#cancelStmt}.
- * @param ctx the parse tree
- */
-fn enter_cancelStmt(&mut self, _ctx: &CancelStmtContext<'input>) { }
-/**
- * Exit a parse tree produced by {@link LibSLParser#cancelStmt}.
- * @param ctx the parse tree
- */
-fn exit_cancelStmt(&mut self, _ctx: &CancelStmtContext<'input>) { }
 /**
  * Enter a parse tree produced by the {@code OpAssign}
  * labeled alternative in {@link LibSLParser#assignOp}.
@@ -1756,6 +1860,26 @@ fn enter_OpRShiftAssign(&mut self, _ctx: &OpRShiftAssignContext<'input>) { }
  * @param ctx the parse tree
  */
 fn exit_OpRShiftAssign(&mut self, _ctx: &OpRShiftAssignContext<'input>) { }
+/**
+ * Enter a parse tree produced by {@link LibSLParser#cancelStmt}.
+ * @param ctx the parse tree
+ */
+fn enter_cancelStmt(&mut self, _ctx: &CancelStmtContext<'input>) { }
+/**
+ * Exit a parse tree produced by {@link LibSLParser#cancelStmt}.
+ * @param ctx the parse tree
+ */
+fn exit_cancelStmt(&mut self, _ctx: &CancelStmtContext<'input>) { }
+/**
+ * Enter a parse tree produced by {@link LibSLParser#forStmt}.
+ * @param ctx the parse tree
+ */
+fn enter_forStmt(&mut self, _ctx: &ForStmtContext<'input>) { }
+/**
+ * Exit a parse tree produced by {@link LibSLParser#forStmt}.
+ * @param ctx the parse tree
+ */
+fn exit_forStmt(&mut self, _ctx: &ForStmtContext<'input>) { }
 /**
  * Enter a parse tree produced by {@link LibSLParser#exprList}.
  * @param ctx the parse tree

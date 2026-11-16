@@ -220,6 +220,12 @@ pub enum AnnotatedEntity {
     Def(DefId),
 }
 
+#[derive(Debug, Clone)]
+pub struct PredCtx {
+    /// The [`DefId`] of the function this predicate is contained in.
+    pub enclosing_fn: DefId,
+}
+
 /// A registry of definitions.
 #[derive(Default, Debug)]
 pub struct Defs {
@@ -318,6 +324,12 @@ pub struct NameRes {
     /// Definitions in the prelude.
     pub prelude_defs: PreludeDefs,
 
+    /// Maps quantifier predicates to their quantifier variable [`DefId`]s.
+    pub quantifier_defs: SecondaryMap<PredId, DefId>,
+
+    /// Maps loop statements to their loop variable [`DefId`]s.
+    pub loop_var_defs: SecondaryMap<StmtId, DefId>,
+
     /// Maps name type expressions to resolved type constructors.
     pub ty_expr_names: SparseSecondaryMap<TyExprId, DefId>,
 
@@ -341,6 +353,9 @@ pub struct NameRes {
 
     /// Maps annotation uses to their context.
     pub annotations: SecondaryMap<AnnotationId, AnnotationCtx>,
+
+    /// Maps predicates to their context.
+    pub preds: SecondaryMap<PredId, PredCtx>,
 }
 
 impl NameRes {
@@ -2506,10 +2521,29 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
                 self.process_pred_if(func_def_id, scope_id, kind, pred_id, pred)
             }
 
+            ast::PredKind::Cancel(pred) => {
+                self.process_pred_cancel(func_def_id, scope_id, kind, pred_id, pred)
+            }
+
+            ast::PredKind::For(pred) => {
+                self.process_pred_for(func_def_id, scope_id, kind, pred_id, pred)
+            }
+
+            ast::PredKind::Exists(pred) => {
+                self.process_pred_exists(func_def_id, scope_id, kind, pred_id, pred)
+            }
+
             &ast::PredKind::Expr(expr_id) => {
                 self.process_pred_expr(func_def_id, scope_id, kind, pred_id, expr_id)
             }
         }
+
+        self.sema.name_res.preds.insert(
+            pred_id,
+            PredCtx {
+                enclosing_fn: func_def_id,
+            },
+        );
     }
 
     fn process_pred_block(
@@ -2627,6 +2661,100 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
         }
     }
 
+    fn process_pred_cancel(
+        &mut self,
+        _func_def_id: DefId,
+        _scope_id: &mut ScopeId,
+        _kind: PredKind,
+        _pred_id: PredId,
+        _pred: &ast::PredCancel,
+    ) {
+        // do nothing.
+    }
+
+    fn process_quantifier_pred(
+        &mut self,
+        func_def_id: DefId,
+        scope_id: ScopeId,
+        pred_id: PredId,
+        name: &ast::Name,
+        domain: ExprId,
+        body: PredId,
+    ) {
+        self.process_expr(
+            ExprCtx {
+                scope_id,
+                kind: ExprCtxKind::FunctionBody(func_def_id),
+            },
+            domain,
+        );
+
+        let header_scope_id = self.sema.name_res.scopes.insert(Scope::new(
+            Some(scope_id),
+            ScopeKind::Block {
+                func: func_def_id,
+                kind: BlockKind::Pred(pred_id),
+            },
+        ));
+
+        let (def_id, _) = self.add_def(
+            header_scope_id,
+            Ns::Var,
+            name.name.clone(),
+            name.loc.clone(),
+            DefVariable::new(
+                None,
+                VariableKind::Local {
+                    of: func_def_id,
+                    kind: LocalKind::Quantifier,
+                },
+                false,
+            )
+            .into(),
+        );
+
+        self.sema.name_res.quantifier_defs.insert(pred_id, def_id);
+
+        let mut scope_id = header_scope_id;
+        self.process_pred(func_def_id, &mut scope_id, PredKind::Nested, body);
+    }
+
+    fn process_pred_for(
+        &mut self,
+        func_def_id: DefId,
+        scope_id: &mut ScopeId,
+        _kind: PredKind,
+        pred_id: PredId,
+        pred: &ast::PredFor,
+    ) {
+        self.process_quantifier_pred(
+            func_def_id,
+            *scope_id,
+            pred_id,
+            &pred.name,
+            pred.domain,
+            pred.body,
+        );
+    }
+
+    fn process_pred_exists(
+        &mut self,
+        func_def_id: DefId,
+        scope_id: &mut ScopeId,
+        _kind: PredKind,
+        pred_id: PredId,
+        pred: &ast::PredExists,
+    ) {
+        self.process_quantifier_pred(
+            func_def_id,
+            *scope_id,
+            pred_id,
+            &pred.name,
+            pred.domain,
+            pred.body,
+        );
+    }
+
     fn process_pred_expr(
         &mut self,
         func_def_id: DefId,
@@ -2673,6 +2801,8 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
             ast::StmtKind::Cancel(stmt) => {
                 self.process_stmt_cancel(func_def_id, scope_id, stmt_id, stmt)
             }
+
+            ast::StmtKind::For(stmt) => self.process_stmt_for(func_def_id, scope_id, stmt_id, stmt),
 
             &ast::StmtKind::Expr(expr_id) => {
                 self.process_stmt_expr(func_def_id, scope_id, stmt_id, expr_id)
@@ -2762,6 +2892,54 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
         _stmt: &'ast ast::StmtCancel,
     ) {
         // do nothing.
+    }
+
+    fn process_stmt_for(
+        &mut self,
+        func_def_id: DefId,
+        scope_id: &mut ScopeId,
+        stmt_id: StmtId,
+        stmt: &'ast ast::StmtFor,
+    ) {
+        self.process_expr(
+            ExprCtx {
+                scope_id: *scope_id,
+                kind: ExprCtxKind::FunctionBody(func_def_id),
+            },
+            stmt.domain,
+        );
+
+        let header_scope_id = self.sema.name_res.scopes.insert(Scope::new(
+            Some(*scope_id),
+            ScopeKind::Block {
+                func: func_def_id,
+                kind: BlockKind::Stmt(stmt_id),
+            },
+        ));
+
+        let (def_id, _) = self.add_def(
+            header_scope_id,
+            Ns::Var,
+            stmt.name.name.clone(),
+            stmt.name.loc.clone(),
+            DefVariable::new(
+                None,
+                VariableKind::Local {
+                    of: func_def_id,
+                    kind: LocalKind::Stmt,
+                },
+                false,
+            )
+            .into(),
+        );
+
+        self.sema.name_res.loop_var_defs.insert(stmt_id, def_id);
+
+        let mut scope_id = header_scope_id;
+
+        for &stmt_id in &stmt.body {
+            self.process_stmt(func_def_id, &mut scope_id, stmt_id);
+        }
     }
 
     fn process_stmt_expr(

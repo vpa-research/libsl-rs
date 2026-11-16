@@ -1396,6 +1396,15 @@ pub enum PredKind {
     /// A conditional predicate (representing an implication).
     If(PredIf),
 
+    /// A state transition cancellation predicate.
+    Cancel(#[no_walk] PredCancel),
+
+    /// A universal quantification predicate.
+    For(PredFor),
+
+    /// An existential quantification predicate.
+    Exists(PredExists),
+
     /// An expression predicate.
     Expr(ExprId),
 }
@@ -1423,6 +1432,24 @@ impl From<DeclId> for PredKind {
 impl From<PredIf> for PredKind {
     fn from(value: PredIf) -> Self {
         Self::If(value)
+    }
+}
+
+impl From<PredCancel> for PredKind {
+    fn from(value: PredCancel) -> Self {
+        Self::Cancel(value)
+    }
+}
+
+impl From<PredFor> for PredKind {
+    fn from(value: PredFor) -> Self {
+        Self::For(value)
+    }
+}
+
+impl From<PredExists> for PredKind {
+    fn from(value: PredExists) -> Self {
+        Self::Exists(value)
     }
 }
 
@@ -1473,6 +1500,43 @@ pub struct PredIf {
 
 impl WithLibSl for PredIf {}
 
+/// A state transition cancellation predicate.
+#[derive(Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
+pub struct PredCancel {}
+
+impl WithLibSl for PredCancel {}
+
+/// A universal quantification predicate (`for`).
+#[derive(Walkable, Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
+pub struct PredFor {
+    /// The name of the quantifier variable.
+    #[no_walk]
+    pub name: Name,
+
+    /// A domain expression (comes after `in`).
+    pub domain: ExprId,
+
+    /// The body of the predicate.
+    pub body: PredId,
+}
+
+/// An existential quantification predicate (`exists`).
+#[derive(Walkable, Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
+pub struct PredExists {
+    /// The name of the quantifier variable.
+    #[no_walk]
+    pub name: Name,
+
+    /// A domain expression (comes after `in`).
+    pub domain: ExprId,
+
+    /// The body of the predicate.
+    pub body: PredId,
+}
+
 /// A statement in a function body.
 #[derive(Debug, Default, Clone)]
 pub struct Stmt {
@@ -1514,6 +1578,9 @@ pub enum StmtKind {
     /// A state transition cancellation statement.
     Cancel(#[no_walk] StmtCancel),
 
+    /// A loop statement.
+    For(StmtFor),
+
     /// An expression statement.
     Expr(ExprId),
 }
@@ -1539,6 +1606,12 @@ impl From<StmtAssign> for StmtKind {
 impl From<StmtCancel> for StmtKind {
     fn from(stmt: StmtCancel) -> Self {
         Self::Cancel(stmt)
+    }
+}
+
+impl From<StmtFor> for StmtKind {
+    fn from(value: StmtFor) -> Self {
+        Self::For(value)
     }
 }
 
@@ -1630,6 +1703,21 @@ impl WithLibSl for InPlaceOp {}
 pub struct StmtCancel;
 
 impl WithLibSl for StmtCancel {}
+
+/// A loop statement.
+#[derive(Walkable, Debug, Clone)]
+#[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
+pub struct StmtFor {
+    /// The name of the loop variable.
+    #[no_walk]
+    pub name: Name,
+
+    /// The domain expression (comes after `in`).
+    pub domain: ExprId,
+
+    /// The loop body.
+    pub body: Vec<StmtId>,
+}
 
 /// A LibSL expression.
 #[derive(Debug, Default, Clone)]

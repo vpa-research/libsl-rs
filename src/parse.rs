@@ -1538,6 +1538,18 @@ impl<'a> AstConstructor<'a> {
                 self.process_block_predicate(&ctx.blockPredicate().unwrap())
             }
 
+            ContractPredicateContextAll::ContractPredicateCancelContext(ctx) => {
+                self.process_predicate_cancel(&ctx.cancelPredicate().unwrap())
+            }
+
+            ContractPredicateContextAll::ContractPredicateForContext(ctx) => {
+                self.process_predicate_for(&ctx.forPredicate().unwrap())
+            }
+
+            ContractPredicateContextAll::ContractPredicateExistsContext(ctx) => {
+                self.process_predicate_exists(&ctx.existsPredicate().unwrap())
+            }
+
             ContractPredicateContextAll::Error(_) => unreachable!(),
         }
     }
@@ -1577,6 +1589,18 @@ impl<'a> AstConstructor<'a> {
 
             PredicateContextAll::PredicateBlockContext(ctx) => {
                 self.process_block_predicate(&ctx.blockPredicate().unwrap())
+            }
+
+            PredicateContextAll::PredicateCancelContext(ctx) => {
+                self.process_predicate_cancel(&ctx.cancelPredicate().unwrap())
+            }
+
+            PredicateContextAll::PredicateForContext(ctx) => {
+                self.process_predicate_for(&ctx.forPredicate().unwrap())
+            }
+
+            PredicateContextAll::PredicateExistsContext(ctx) => {
+                self.process_predicate_exists(&ctx.existsPredicate().unwrap())
             }
 
             PredicateContextAll::Error(_) => unreachable!(),
@@ -1644,6 +1668,42 @@ impl<'a> AstConstructor<'a> {
                 else_branch,
             }
             .into(),
+        }))
+    }
+
+    fn process_predicate_cancel(&mut self, ctx: &CancelPredicateContextAll<'_>) -> Result<PredId> {
+        let loc = self.get_loc(&ctx.start(), &ctx.stop());
+
+        Ok(self.libsl.preds.insert_with_key(|id| ast::Pred {
+            id,
+            loc,
+            kind: ast::PredCancel {}.into(),
+        }))
+    }
+
+    fn process_predicate_for(&mut self, ctx: &ForPredicateContextAll<'_>) -> Result<PredId> {
+        let loc = self.get_loc(&ctx.start(), &ctx.stop());
+        let name = self.process_name(ctx.name.as_ref().unwrap());
+        let domain = self.process_expr(ctx.domain.as_ref().unwrap())?;
+        let body = self.process_predicate(ctx.body.as_ref().unwrap())?;
+
+        Ok(self.libsl.preds.insert_with_key(|id| ast::Pred {
+            id,
+            loc,
+            kind: ast::PredFor { name, domain, body }.into(),
+        }))
+    }
+
+    fn process_predicate_exists(&mut self, ctx: &ExistsPredicateContextAll<'_>) -> Result<PredId> {
+        let loc = self.get_loc(&ctx.start(), &ctx.stop());
+        let name = self.process_name(ctx.name.as_ref().unwrap());
+        let domain = self.process_expr(ctx.domain.as_ref().unwrap())?;
+        let body = self.process_predicate(ctx.body.as_ref().unwrap())?;
+
+        Ok(self.libsl.preds.insert_with_key(|id| ast::Pred {
+            id,
+            loc,
+            kind: ast::PredExists { name, domain, body }.into(),
         }))
     }
 
@@ -1961,6 +2021,8 @@ impl<'a> AstConstructor<'a> {
                 self.process_cancel_stmt(&ctx.cancelStmt().unwrap())
             }
 
+            StmtContextAll::StmtForContext(ctx) => self.process_for_stmt(&ctx.forStmt().unwrap()),
+
             StmtContextAll::StmtExprContext(ctx) => self.process_stmt_expr(ctx),
 
             StmtContextAll::Error(_) => unreachable!(),
@@ -2086,6 +2148,19 @@ impl<'a> AstConstructor<'a> {
             id,
             loc,
             kind: ast::StmtCancel.into(),
+        }))
+    }
+
+    fn process_for_stmt(&mut self, ctx: &ForStmtContextAll<'_>) -> Result<StmtId> {
+        let loc = self.get_loc(&ctx.start(), &ctx.stop());
+        let name = self.process_name(ctx.name.as_ref().unwrap());
+        let domain = self.process_expr(ctx.domain.as_ref().unwrap())?;
+        let body = self.process_block(ctx.body.as_ref().unwrap())?;
+
+        Ok(self.libsl.stmts.insert_with_key(|id| ast::Stmt {
+            id,
+            loc,
+            kind: ast::StmtFor { name, domain, body }.into(),
         }))
     }
 

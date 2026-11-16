@@ -175,6 +175,7 @@ impl<'ast, D: DiagCtx> Visitor<'ast, AccessMode> for BodyChecker<'ast, '_, '_, D
             }
 
             ast::StmtKind::Cancel(_) => {}
+            ast::StmtKind::For(_) => {}
             ast::StmtKind::Expr(_) => {}
         }
 

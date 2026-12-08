@@ -1,5 +1,8 @@
+mod style;
+
 use std::env::current_dir;
 use std::fmt::{self, Display};
+use std::fs;
 use std::ops::{ControlFlow, Range};
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -18,6 +21,8 @@ use libsl::{AnnotationId, DeclId, ExprId, FileId, LibSl, PredId, StmtId, TyExprI
 use yansi::Paint;
 
 use crate::args::HighlightOutputFormat;
+
+use self::style::{AnsiStyle, HtmlStyle, Style, StyleConfig};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 struct FilePos(usize);
@@ -168,6 +173,7 @@ fn make_span_map(libsl: &LibSl, file_id: FileId) -> Spans {
     SpanVisitor::new(libsl).visit(file_id)
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum TokenClass {
     Punctuation,
     Bracket,
@@ -317,64 +323,49 @@ fn get_token_class(sema: &Sema<'_>, spans: &Spans, token: &CommonToken<'_>) -> T
     }
 }
 
-fn format_token_ansi(class: TokenClass, token: &CommonToken<'_>) -> impl Display {
+fn format_token_ansi(
+    style: &Style<AnsiStyle>,
+    class: TokenClass,
+    token: &CommonToken<'_>,
+) -> impl Display {
     fmt::from_fn(move |f| {
         let s = token.get_text();
 
-        match class {
-            TokenClass::Punctuation => write!(f, "{s}"),
-            TokenClass::Bracket => write!(f, "{s}"),
-            TokenClass::Operator => write!(f, "{}", s.bright_yellow()),
-            TokenClass::Keyword => write!(f, "{}", s.bright_magenta().bold()),
-            TokenClass::Name => write!(f, "{s}"),
-            TokenClass::Path => write!(f, "{s}"),
-            TokenClass::StringLit => write!(f, "{}", s.green().bold()),
-            TokenClass::CharLit => write!(f, "{}", s.bright_green()),
-            TokenClass::IntLit => write!(f, "{}", s.bright_cyan()),
-            TokenClass::FloatLit => write!(f, "{}", s.bright_cyan()),
-            TokenClass::NullLit => write!(f, "{}", s.magenta()),
-            TokenClass::At => write!(f, "{}", s.bright_magenta()),
-            TokenClass::Whitespace => write!(f, "{s}"),
-            TokenClass::LineComment => write!(f, "{}", s.white()),
-            TokenClass::BlockComment => write!(f, "{}", s.white()),
-            TokenClass::Unknown => write!(f, "{s}"),
-        }
+        write!(f, "{}", s.paint(style.for_class(class).to_yansi()))
     })
 }
 
-fn format_token_html(class: TokenClass, token: &CommonToken<'_>) -> impl Display {
-    fn colored(inner: impl Display, color: &str) -> impl Display {
-        fmt::from_fn(move |f| {
-            write!(f, "<span style=\"color: {color};\">{inner}</span>")
-        })
-    }
-
-    fn bold(inner: impl Display) -> impl Display {
-        fmt::from_fn(move |f| {
-            write!(f, "<span style=\"font-weight: bold;\">{inner}</span>")
-        })
-    }
-
+fn format_token_html(
+    style: &Style<HtmlStyle>,
+    class: TokenClass,
+    token: &CommonToken<'_>,
+) -> impl Display {
     fmt::from_fn(move |f| {
         let s = html_escape::encode_text(token.get_text());
+        let style = style.for_class(class);
 
-        match class {
-            TokenClass::Punctuation => write!(f, "{s}"),
-            TokenClass::Bracket => write!(f, "{s}"),
-            TokenClass::Operator => write!(f, "{}", colored(s, "#809020")),
-            TokenClass::Keyword => write!(f, "{}", bold(colored(s, "#b040ff"))),
-            TokenClass::Name => write!(f, "{s}"),
-            TokenClass::Path => write!(f, "{s}"),
-            TokenClass::StringLit => write!(f, "{}", bold(colored(s, "#40af60"))),
-            TokenClass::CharLit => write!(f, "{}", colored(s, "#80bfa0")),
-            TokenClass::IntLit => write!(f, "{}", colored(s, "#408fa8")),
-            TokenClass::FloatLit => write!(f, "{}", colored(s, "#408fa8")),
-            TokenClass::NullLit => write!(f, "{}", colored(s, "#a030d0")),
-            TokenClass::At => write!(f, "{}", colored(s, "#b040ff")),
-            TokenClass::Whitespace => write!(f, "{s}"),
-            TokenClass::LineComment => write!(f, "{}", colored(s, "#444")),
-            TokenClass::BlockComment => write!(f, "{}", colored(s, "#444")),
-            TokenClass::Unknown => write!(f, "{s}"),
+        if style.class.is_none() && style.style.is_none() {
+            write!(f, "{s}")
+        } else {
+            write!(f, "<span")?;
+
+            if let Some(class) = &style.class {
+                write!(
+                    f,
+                    " class=\"{}\"",
+                    html_escape::encode_double_quoted_attribute(class),
+                )?;
+            }
+
+            if let Some(style) = &style.style {
+                write!(
+                    f,
+                    " style=\"{}\"",
+                    html_escape::encode_double_quoted_attribute(style),
+                )?;
+            }
+
+            write!(f, ">{s}</span>")
         }
     })
 }
@@ -383,7 +374,20 @@ pub fn highlight(
     path: PathBuf,
     base_dir: Option<PathBuf>,
     format: HighlightOutputFormat,
+    style: Option<PathBuf>,
 ) -> Result<ExitCode> {
+    let style = match style {
+        Some(path) => fs::read_to_string(&path)
+            .wrap_err_with(|| format!("could not read the style config `{}`", path.display()))
+            .and_then(|contents| {
+                toml::from_str::<StyleConfig>(&contents).wrap_err_with(|| {
+                    format!("could not parse the style config `{}`", path.display())
+                })
+            })?,
+
+        None => Default::default(),
+    };
+
     let base_dir = match base_dir {
         Some(base_dir) => base_dir,
 
@@ -430,8 +434,13 @@ pub fn highlight(
     {
         let class = get_token_class(&sema, &spans, &token);
         match format {
-            HighlightOutputFormat::Ansi => print!("{}", format_token_ansi(class, &token)),
-            HighlightOutputFormat::Html => print!("{}", format_token_html(class, &token)),
+            HighlightOutputFormat::Ansi => {
+                print!("{}", format_token_ansi(&style.ansi, class, &token))
+            }
+
+            HighlightOutputFormat::Html => {
+                print!("{}", format_token_html(&style.html, class, &token))
+            }
         }
     }
 

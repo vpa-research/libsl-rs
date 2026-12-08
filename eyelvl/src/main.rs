@@ -285,12 +285,19 @@ fn main() -> ExitCode {
         Command::Ouroboros { path, diff } => ouroboros(path, diff).map(|_| ExitCode::SUCCESS),
         Command::CheckIdempotence { path } => check_idempotence(path),
         Command::Check { path, base_dir } => check(path, base_dir),
+
         Command::RegenerateGrammar {
             grammar,
             output,
             antlr,
         } => regenerate_grammar(grammar, output, antlr),
-        Command::Highlight { path, base_dir, format } => highlight(path, base_dir, format),
+
+        Command::Highlight {
+            path,
+            base_dir,
+            format,
+            style,
+        } => highlight(path, base_dir, format, style),
     } {
         Ok(code) => code,
 

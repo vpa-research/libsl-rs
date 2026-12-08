@@ -93,6 +93,10 @@ pub enum Command {
         /// The output format.
         #[arg(short = 'f', long, value_enum, default_value_t = HighlightOutputFormat::Ansi)]
         format: HighlightOutputFormat,
+
+        /// A path to a style config.
+        #[arg(short = 's', long)]
+        style: Option<PathBuf>,
     },
 }
 

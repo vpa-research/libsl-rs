@@ -1696,7 +1696,7 @@ pub struct StmtFor {
 pub struct Expr {
     /// A unique identifier for this expression, usable as a (secondary) slotmap key.
     ///
-    /// This allows to associate additional informatino with the expression as well as refer to it
+    /// This allows to associate additional information with the expression as well as refer to it
     /// without violating borrowing rule.
     pub id: ExprId,
 

@@ -305,7 +305,7 @@ impl<'ast, 'ld, L: FileLoader> ImportCtx<'ast, 'ld, L> {
     }
 
     /// Loads a file by its path.
-    pub fn load(&mut self, path: &str) -> Result<FileId, LoadError<L>> {
+    pub fn load(&mut self, path: &str) -> Result<(FileId, L::CanonicalName), LoadError<L>> {
         self.load_reqs.push(LoadReq {
             path: path.to_string(),
             import_decl_id: None,
@@ -319,8 +319,8 @@ impl<'ast, 'ld, L: FileLoader> ImportCtx<'ast, 'ld, L> {
         Sema::from_import_ctx(self)
     }
 
-    fn process_loads(&mut self) -> Result<FileId, LoadError<L>> {
-        let mut root_file_id: Option<FileId> = None;
+    fn process_loads(&mut self) -> Result<(FileId, L::CanonicalName), LoadError<L>> {
+        let mut root_file: Option<(FileId, L::CanonicalName)> = None;
 
         while let Some(req) = self.load_reqs.pop() {
             let load_reason = match req.import_decl_id {
@@ -367,11 +367,11 @@ impl<'ast, 'ld, L: FileLoader> ImportCtx<'ast, 'ld, L> {
             if let Some(import_decl_id) = req.import_decl_id {
                 self.imports.insert(import_decl_id, file_id);
             } else {
-                debug_assert!(root_file_id.is_none(), "multiple root load requests found");
-                root_file_id = Some(file_id);
+                debug_assert!(root_file.is_none(), "multiple root load requests found");
+                root_file = Some((file_id, f.canonical_name));
             }
         }
 
-        Ok(root_file_id.expect("no root load request found"))
+        Ok(root_file.expect("no root load request found"))
     }
 }

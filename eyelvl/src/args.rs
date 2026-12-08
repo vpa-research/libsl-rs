@@ -7,6 +7,16 @@ pub struct Args {
     pub command: Command,
 }
 
+/// Output format for highlighting.
+#[derive(clap::ValueEnum, Debug, Clone, Copy)]
+pub enum HighlightOutputFormat {
+    /// Use ANSI escape sequences.
+    Ansi,
+
+    /// Write styled HTML.
+    Html,
+}
+
 #[derive(clap::Subcommand, Debug)]
 pub enum Command {
     /// Parse a file and print its ANTLR parse tree.
@@ -65,6 +75,24 @@ pub enum Command {
         /// A path to the ANTLR jar.
         #[arg(long, default_value = "tool/antlr4-rust-target/tool/target/antlr4-4.13.2-complete.jar")]
         antlr: PathBuf,
+    },
+
+    /// Parse the input and print it out with highlighting.
+    ///
+    /// The input must be free of errors, whether syntactic and semantic.
+    Highlight {
+        /// A path to the input LibSL file.
+        path: PathBuf,
+
+        /// The base directory to load imported modules from.
+        ///
+        /// Defaults to the current directory if not specified.
+        #[arg(short = 'B', long)]
+        base_dir: Option<PathBuf>,
+
+        /// The output format.
+        #[arg(short = 'f', long, value_enum, default_value_t = HighlightOutputFormat::Ansi)]
+        format: HighlightOutputFormat,
     },
 }
 

@@ -128,7 +128,7 @@ pub enum DeclKind {
     Variable(DeclVariable),
 
     /// An automaton state declaration.
-    State(#[no_walk] DeclState),
+    State(DeclState),
 
     /// An automaton state transition declaration.
     Shift(DeclShift),
@@ -448,7 +448,6 @@ impl WithLibSl for SemanticTyKind {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct SemanticTyEnumValue {
     /// The name of the semantic type's value.
-    #[no_walk]
     pub name: Name,
 
     /// The underlying value represented by this entry.
@@ -506,18 +505,16 @@ pub struct DeclEnum {
     pub annotations: Vec<AnnotationId>,
 
     /// The declared type's name.
-    #[no_walk]
     pub ty_name: FullName,
 
     /// Possible values of the type.
-    #[no_walk]
     pub variants: Vec<EnumVariant>,
 }
 
 impl WithLibSl for DeclEnum {}
 
 /// An enum type variant.
-#[derive(Debug, Clone)]
+#[derive(Walkable, Debug, Clone)]
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct EnumVariant {
     /// The name of the variant.
@@ -525,9 +522,11 @@ pub struct EnumVariant {
 
     /// The value of the variant.
     #[cfg_attr(feature = "serde", no_wrap)]
+    #[no_walk]
     pub value: IntLit,
 
     /// The [`Loc`] associated with the value expression.
+    #[no_walk]
     pub value_loc: Loc,
 }
 
@@ -538,7 +537,6 @@ impl WithLibSl for EnumVariant {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct DeclAnnotation {
     /// The name of the annotation.
-    #[no_walk]
     pub name: Name,
 
     /// A list of parameters declared for this annotation.
@@ -552,7 +550,6 @@ impl WithLibSl for DeclAnnotation {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct AnnotationParam {
     /// The name of the parameter.
-    #[no_walk]
     pub name: Name,
 
     /// The type of the parameter.
@@ -572,11 +569,9 @@ pub struct DeclAction {
     pub annotations: Vec<AnnotationId>,
 
     /// The name of the action.
-    #[no_walk]
     pub name: Name,
 
     /// A list of type parameter (generic) declarations.
-    #[no_walk]
     pub generics: Vec<Generic>,
 
     /// A list of parameters declared for this action.
@@ -599,7 +594,6 @@ pub struct ActionParam {
     pub annotations: Vec<AnnotationId>,
 
     /// The name of the parameter.
-    #[no_walk]
     pub name: Name,
 
     /// The type of the parameter.
@@ -630,7 +624,6 @@ pub struct DeclAutomaton {
     pub ty_expr: TyExprId,
 
     /// A list of concepts implemented by this automaton.
-    #[no_walk]
     pub implemented_concepts: Vec<Name>,
 
     /// Type parameter constraints, specified in a `where`-clause.
@@ -655,7 +648,6 @@ pub struct DeclFunction {
     pub is_static: bool,
 
     /// If present, signifies an extension function for an automaton with the specified name.
-    #[no_walk]
     pub extension_for: Option<FullName>,
 
     /// Whether the function is a method (uses `*.` in its name).
@@ -664,11 +656,9 @@ pub struct DeclFunction {
     pub is_method: bool,
 
     /// The function's name.
-    #[no_walk]
     pub name: Name,
 
     /// A list of type parameter (generic) declarations.
-    #[no_walk]
     pub generics: Vec<Generic>,
 
     /// A list of the function's parameters.
@@ -706,7 +696,6 @@ pub struct DeclVariable {
     pub kind: VariableKind,
 
     /// The name of the variable.
-    #[no_walk]
     pub name: Name,
 
     /// The type of the variable.
@@ -744,11 +733,12 @@ impl VariableKind {
 }
 
 /// An automaton state declaration.
-#[derive(Debug, Clone)]
+#[derive(Walkable, Debug, Clone)]
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct DeclState {
     /// The kind of state declaration.
     #[cfg_attr(feature = "serde", no_wrap)]
+    #[no_walk]
     pub kind: StateKind,
 
     /// The name of the state.
@@ -778,11 +768,9 @@ impl WithLibSl for StateKind {}
 #[derive(Walkable, Debug, Clone)]
 pub struct DeclShift {
     /// A list of previous states covered by this declaration.
-    #[no_walk]
     pub from: SourceState,
 
     /// A target state for this declaration.
-    #[no_walk]
     pub to: TargetState,
 
     /// A list of functions that trigger this transition.
@@ -792,21 +780,21 @@ pub struct DeclShift {
 impl WithLibSl for DeclShift {}
 
 /// A source state specification of a [state transition declaration][DeclShift].
+#[derive(Walkable, Debug, Clone)]
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
-#[derive(Debug, Clone)]
 pub enum SourceState {
     /// Matches specifically listed states.
     Named(Vec<Name>),
 
     /// Matches any state.
-    Any(Loc),
+    Any(#[no_walk] Loc),
 }
 
 impl WithLibSl for SourceState {}
 
 /// A target state specification of a [state transition declaration][DeclShift].
+#[derive(Walkable, Debug, Clone)]
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
-#[derive(Debug, Clone)]
 pub enum TargetState {
     /// Sets a target state identified by its name.
     Named(Name),
@@ -815,7 +803,7 @@ pub enum TargetState {
     ///
     /// In LibSL, it's written as `self`. It's spelled differently here because in Rust `Self` is
     /// a keyword.
-    Same(Loc),
+    Same(#[no_walk] Loc),
 }
 
 impl WithLibSl for TargetState {}
@@ -825,7 +813,6 @@ impl WithLibSl for TargetState {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct QualifiedFunctionName {
     /// The name of the function.
-    #[no_walk]
     pub name: Name,
 
     /// Optional parameter type qualification to disambiguate overloads.
@@ -847,7 +834,6 @@ pub struct DeclConstructor {
     pub is_method: bool,
 
     /// The constructor's name.
-    #[no_walk]
     pub name: Option<Name>,
 
     /// The location of the `constructor` keyword (to refer succinctly to if `name` is `None`).
@@ -879,7 +865,6 @@ pub struct DeclDestructor {
     pub is_method: bool,
 
     /// The destructor's name.
-    #[no_walk]
     pub name: Option<Name>,
 
     /// The location of the `destructor` keyword (to refer succinctly to if `name` is `None`).
@@ -921,11 +906,9 @@ pub struct DeclProc {
     pub is_method: bool,
 
     /// The procedure's name.
-    #[no_walk]
     pub name: Name,
 
     /// A list of type parameter (generic) declarations.
-    #[no_walk]
     pub generics: Vec<Generic>,
 
     /// A list of the procedure's parameters.
@@ -951,11 +934,9 @@ pub struct DeclPred {
     pub annotations: Vec<AnnotationId>,
 
     /// The predicate's name.
-    #[no_walk]
     pub name: Name,
 
     /// A list of type parameter (generic) declarations.
-    #[no_walk]
     pub generics: Vec<Generic>,
 
     /// A list of the predicate's parameters.
@@ -978,7 +959,6 @@ pub struct FunctionParam {
     pub annotations: Vec<AnnotationId>,
 
     /// The name of the parameter.
-    #[no_walk]
     pub name: Name,
 
     /// The type of the parameter.
@@ -1059,7 +1039,6 @@ impl WithLibSl for ContractEnsures {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct ContractAssigns {
     /// The contract's name.
-    #[no_walk]
     pub name: Option<Name>,
 
     /// The contract expression.
@@ -1091,7 +1070,6 @@ impl WithLibSl for Annotation {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct AnnotationArg {
     /// The name of the parameter.
-    #[no_walk]
     pub name: Option<Name>,
 
     /// The argument expression.
@@ -1105,21 +1083,20 @@ impl WithLibSl for AnnotationArg {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct QualifiedTyName {
     /// The name of the type.
-    #[no_walk]
     pub ty_name: FullName,
 
     /// A list of type parameter (generic) declarations.
-    #[no_walk]
     pub generics: Vec<Generic>,
 }
 
 impl WithLibSl for QualifiedTyName {}
 
 /// A full name to an entity, consisting of several components separated with a period.
-#[derive(Debug, Clone)]
+#[derive(Walkable, Debug, Clone)]
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct FullName {
     /// The name's location in the source text.
+    #[no_walk]
     pub loc: Loc,
 
     /// A list of the name's components.
@@ -1151,7 +1128,6 @@ impl WithLibSl for Name {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct TyConstraint {
     /// The name of the type parameter bounded by this constraint.
-    #[no_walk]
     pub param: Name,
 
     /// The bound for the type parameter.
@@ -1161,11 +1137,12 @@ pub struct TyConstraint {
 impl WithLibSl for TyConstraint {}
 
 /// A type parameter (generic) declaration.
-#[derive(Debug, Clone)]
+#[derive(Walkable, Debug, Clone)]
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct Generic {
     /// An explicit variance specification, if any.
     #[cfg_attr(feature = "serde", no_wrap)]
+    #[no_walk]
     pub variance: Option<Variance>,
 
     /// The name of the type parameter.
@@ -1291,7 +1268,6 @@ impl WithLibSl for TyExprPrimitiveLit {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct TyExprName {
     /// The referred type's name.
-    #[no_walk]
     pub ty_name: FullName,
 
     /// A list of type arguments for the referred type.
@@ -1474,7 +1450,6 @@ impl WithLibSl for PredBlock {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct PredNamed {
     /// The name assigned to this predicate.
-    #[no_walk]
     pub name: Name,
 
     /// The predicate being named.
@@ -1512,7 +1487,6 @@ impl WithLibSl for PredCancel {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct PredFor {
     /// The name of the quantifier variable.
-    #[no_walk]
     pub name: Name,
 
     /// A domain expression (comes after `in`).
@@ -1527,7 +1501,6 @@ pub struct PredFor {
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct PredExists {
     /// The name of the quantifier variable.
-    #[no_walk]
     pub name: Name,
 
     /// A domain expression (comes after `in`).
@@ -1709,7 +1682,6 @@ impl WithLibSl for StmtCancel {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct StmtFor {
     /// The name of the loop variable.
-    #[no_walk]
     pub name: Name,
 
     /// The domain expression (comes after `in`).
@@ -1933,7 +1905,6 @@ pub struct ExprCall {
     pub recv: Option<ExprId>,
 
     /// The name of the functional entity called in this expression.
-    #[no_walk]
     pub name: Name,
 
     /// A list of type arguments for the callee.
@@ -1950,7 +1921,6 @@ impl WithLibSl for ExprCall {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct ExprActionCall {
     /// The action invoked in this expression.
-    #[no_walk]
     pub name: Name,
 
     /// A list of type arguments for the action.
@@ -1967,7 +1937,6 @@ impl WithLibSl for ExprActionCall {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct ExprInstantiate {
     /// The name of an automaton.
-    #[no_walk]
     pub name: FullName,
 
     /// A list of type arguments for the automaton.
@@ -1984,7 +1953,6 @@ impl WithLibSl for ExprInstantiate {}
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub struct ExprName {
     /// The variable name.
-    #[no_walk]
     pub name: Name,
 }
 
@@ -2008,7 +1976,6 @@ pub struct ExprField {
     pub base: ExprId,
 
     /// The name of the field.
-    #[no_walk]
     pub field: Name,
 }
 
@@ -2038,10 +2005,10 @@ pub struct ExprIndex {
 #[cfg_attr(feature = "serde", derive(libsl_derive::Serialize))]
 pub enum ConstructorArg {
     /// An automaton state assignment.
-    State(#[no_walk] Loc, #[no_walk] Name),
+    State(#[no_walk] Loc, Name),
 
     /// A value for a constructor variable.
-    Var(#[no_walk] Loc, #[no_walk] Name, ExprId),
+    Var(#[no_walk] Loc, Name, ExprId),
 }
 
 impl ConstructorArg {
@@ -2069,7 +2036,6 @@ pub struct ExprHasConcept {
     pub negate: bool,
 
     /// A concept the scrutinee is tested for.
-    #[no_walk]
     pub concept: Name,
 }
 

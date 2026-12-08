@@ -11,3 +11,5 @@ antlr-rust = { path = "../tool/antlr4-rust-target/runtime/Rust" }
 similar = "3.1.2"
 yansi = "1.0.1"
 relative-path = "2.0.1"
+interavl = "0.6.0"
+html-escape = "0.3.1"

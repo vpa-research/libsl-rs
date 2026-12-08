@@ -136,9 +136,9 @@ use std::any::{Any,TypeId};
 		pub const Identifier:isize=98; 
 		pub const StringLit:isize=99; 
 		pub const CharacterLit:isize=100; 
-		pub const Digit:isize=101; 
-		pub const Ignored:isize=102; 
-		pub const PathIgnored:isize=103; 
+		pub const BlockComment:isize=101; 
+		pub const LineComment:isize=102; 
+		pub const Whitespace:isize=103; 
 		pub const BarePath:isize=104;
 	pub const RULE_file:usize = 0; 
 	pub const RULE_header:usize = 1; 
@@ -318,8 +318,8 @@ use std::any::{Any,TypeId};
 		Some("OUT"), Some("WHERE"), Some("FOR"), Some("EXISTS"), Some("IMPLEMENTS"), 
 		Some("STATIC"), Some("PURE"), Some("HAS"), Some("QUESTION"), Some("CANCEL"), 
 		Some("ANY"), Some("SELF"), Some("IntegerLit"), Some("AT"), Some("FloatLit"), 
-		Some("Identifier"), Some("StringLit"), Some("CharacterLit"), Some("Digit"), 
-		Some("Ignored"), Some("PathIgnored"), Some("BarePath")
+		Some("Identifier"), Some("StringLit"), Some("CharacterLit"), Some("BlockComment"), 
+		Some("LineComment"), Some("Whitespace"), Some("BarePath")
 	];
 
 	static _shared_context_cache: LazyLock<Arc<PredictionContextCache>> = LazyLock::new(||

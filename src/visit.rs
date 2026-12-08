@@ -51,6 +51,11 @@ where
     fn visit_annotation(&mut self, ctx: C, annotation: &'ast ast::Annotation) -> ControlFlow<()> {
         annotation.walk(self, ctx)
     }
+
+    /// Called for every walked [name][ast::Name].
+    fn visit_name(&mut self, ctx: C, name: &'ast ast::Name) -> ControlFlow<()> {
+        ControlFlow::Continue(())
+    }
 }
 
 /// Allows walking the substructure recursively.
@@ -190,7 +195,10 @@ impl Walkable for ast::Annotation {
         V: Visitor<'ast, C> + ?Sized,
         C: Clone,
     {
-        self.args.walk(visitor, ctx)
+        visitor.visit_name(ctx.clone(), &self.name)?;
+        self.args.walk(visitor, ctx)?;
+
+        ControlFlow::Continue(())
     }
 
     fn walk_self<'ast, V, C>(&'ast self, visitor: &mut V, ctx: C) -> ControlFlow<()>
@@ -199,6 +207,28 @@ impl Walkable for ast::Annotation {
         C: Clone,
     {
         visitor.visit_annotation(ctx, self)
+    }
+}
+
+impl Walkable for ast::Name {
+    /// Does nothing, as the [name][ast::Name] is a leaf node.
+    fn walk<'ast, V, C>(&'ast self, visitor: &mut V, ctx: C) -> ControlFlow<()>
+    where
+        V: Visitor<'ast, C> + ?Sized,
+        C: Clone,
+    {
+        let _ = visitor;
+        let _ = ctx;
+
+        ControlFlow::Continue(())
+    }
+
+    fn walk_self<'ast, V, C>(&'ast self, visitor: &mut V, ctx: C) -> ControlFlow<()>
+    where
+        V: Visitor<'ast, C> + ?Sized,
+        C: Clone,
+    {
+        visitor.visit_name(ctx, self)
     }
 }
 

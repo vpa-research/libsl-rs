@@ -2176,7 +2176,9 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
         decl_id: DeclId,
         decl: &'ast ast::DeclVariable,
     ) {
-        let (_, scope_id) = ctx.outer(self.sema);
+        let scope_id = ctx
+            .outer_instance(self.sema)
+            .map_or_else(|| ctx.outer(self.sema).1, |(_, scope_id)| scope_id);
 
         let (def_id, needs_registering) = match ctx {
             DeclCtx::Global(_) | DeclCtx::Struct(_) | DeclCtx::Automaton { .. } => {

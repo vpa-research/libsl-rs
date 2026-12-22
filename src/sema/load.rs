@@ -319,6 +319,21 @@ impl<'ast, 'ld, L: FileLoader> ImportCtx<'ast, 'ld, L> {
         Sema::from_import_ctx(self)
     }
 
+    /// Destructs this import context and releases the reference to [`LibSl`].
+    pub fn into_libsl(self) -> &'ast LibSl {
+        self.libsl
+    }
+
+    /// Returns the file loader associated with this import context.
+    pub fn loader(&mut self) -> &mut L {
+        self.loader
+    }
+
+    /// Returns the [`FileId`] associated with the canonical name of a loaded file.
+    pub fn file_id(&self, name: &L::CanonicalName) -> Option<FileId> {
+        self.files.get(name).copied()
+    }
+
     fn process_loads(&mut self) -> Result<(FileId, L::CanonicalName), LoadError<L>> {
         let mut root_file: Option<(FileId, L::CanonicalName)> = None;
 

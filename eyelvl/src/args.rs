@@ -78,8 +78,6 @@ pub enum Command {
     },
 
     /// Parse the input and print it out with highlighting.
-    ///
-    /// The input must be free of errors, whether syntactic and semantic.
     Highlight {
         /// A path to the input LibSL file.
         path: PathBuf,

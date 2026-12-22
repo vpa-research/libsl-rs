@@ -1,5 +1,6 @@
 mod style;
 
+use std::cmp::Reverse;
 use std::env::current_dir;
 use std::fmt::{self, Display};
 use std::fs;
@@ -11,8 +12,8 @@ use antlr_rust::token::{CommonToken, TOKEN_EOF, Token};
 use antlr_rust::{InputStream, TokenSource};
 use color_eyre::eyre::{Context, Result};
 use interavl::IntervalTree;
-use libsl::diag::{DiagCtx, PlainDiagCtx};
-use libsl::file::{FileLoader, FsFileLoader};
+use libsl::diag::{DiagCtx, DummyDiagCtx, PlainDiagCtx};
+use libsl::file::{FileLoader, FsFileLoader, PathCanonicalName};
 use libsl::grammar::lexer::LibSLLexer;
 use libsl::loc::Loc;
 use libsl::sema::{ImportCtx, Sema};
@@ -80,13 +81,21 @@ impl FileSpanned for CommonToken<'_> {
 struct Spans(IntervalTree<FilePos, Vec<Node>>);
 
 impl Spans {
-    fn iter_contains<'a>(
-        &'a self,
-        span: &'a FileSpan,
-    ) -> impl Iterator<Item = (&'a FileSpan, &'a Node)> + 'a {
-        self.0
+    fn iter_contains<'a>(&'a self, span: &'a FileSpan) -> Vec<(&'a FileSpan, &'a Node)> {
+        // spawning a vec each call is a bit wasteful, but that's the only way to ensure the correct
+        // ordering...
+        //
+        // FIXME: optimize?
+        let mut result = self
+            .0
             .iter_contains(span)
             .flat_map(|(span, nodes)| nodes.iter().map(move |node| (span, node)))
+            .collect::<Vec<_>>();
+
+        result.sort_by_key(|(span, _)| (span.start, Reverse(span.end)));
+        result.reverse();
+
+        result
     }
 }
 
@@ -174,12 +183,18 @@ fn make_span_map(libsl: &LibSl, file_id: FileId) -> Spans {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum NameClass {
+    Generic,
+    Type,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum TokenClass {
     Punctuation,
     Bracket,
     Operator,
     Keyword,
-    Name,
+    Name(NameClass),
     Path,
     StringLit,
     CharLit,
@@ -193,12 +208,52 @@ enum TokenClass {
     Unknown,
 }
 
-fn get_token_class(sema: &Sema<'_>, spans: &Spans, token: &CommonToken<'_>) -> TokenClass {
+enum Source<'ast> {
+    Found,
+    Parsed(FileId, &'ast LibSl),
+    Loaded(FileId, Sema<'ast>),
+    Analyzed(FileId, Sema<'ast>),
+}
+
+impl<'ast> Source<'ast> {
+    pub fn root_file_id(&self) -> Option<FileId> {
+        match *self {
+            Self::Found => None,
+
+            Self::Parsed(file_id, ..) | Self::Loaded(file_id, ..) | Self::Analyzed(file_id, ..) => {
+                Some(file_id)
+            }
+        }
+    }
+
+    pub fn libsl(&self) -> Option<&'ast LibSl> {
+        match self {
+            Self::Found => None,
+            Self::Parsed(_, libsl) => Some(libsl),
+            Self::Loaded(_, sema) | Self::Analyzed(_, sema) => Some(sema.libsl),
+        }
+    }
+
+    #[allow(unused)]
+    pub fn sema(&self) -> Option<&Sema<'ast>> {
+        match self {
+            Self::Found | Self::Parsed(..) => None,
+
+            Self::Loaded(_, sema) | Self::Analyzed(_, sema) => Some(sema),
+        }
+    }
+}
+
+fn get_token_class(
+    source: &Source<'_>,
+    spans: Option<&Spans>,
+    token: &CommonToken<'_>,
+) -> TokenClass {
     use libsl::grammar::lexer;
 
     let span = token.file_span();
 
-    match token.get_token_type() {
+    let mut class = match token.get_token_type() {
         lexer::L_BRACE
         | lexer::R_BRACE
         | lexer::L_PAREN
@@ -210,16 +265,24 @@ fn get_token_class(sema: &Sema<'_>, spans: &Spans, token: &CommonToken<'_>) -> T
             TokenClass::Punctuation
         }
 
-        lexer::L_ANGLE | lexer::R_ANGLE => match spans.iter_contains(&span).next() {
-            Some((_, &Node::Expr(expr_id)))
-                if matches!(sema.libsl.exprs[expr_id].kind, ast::ExprKind::Binary(_)) =>
+        lexer::L_ANGLE | lexer::R_ANGLE => {
+            if let Some(libsl) = source.libsl()
+                && let Some(spans) = spans
             {
-                // comparison or bit shift
+                match spans.iter_contains(&span).first() {
+                    Some(&(_, &Node::Expr(expr_id)))
+                        if matches!(libsl.exprs[expr_id].kind, ast::ExprKind::Binary(_)) =>
+                    {
+                        // comparison or bit shift
+                        TokenClass::Operator
+                    }
+
+                    _ => TokenClass::Bracket,
+                }
+            } else {
                 TokenClass::Operator
             }
-
-            _ => TokenClass::Bracket,
-        },
+        }
 
         lexer::EQ
         | lexer::EQ_EQ
@@ -301,9 +364,13 @@ fn get_token_class(sema: &Sema<'_>, spans: &Spans, token: &CommonToken<'_>) -> T
         | lexer::CANCEL => TokenClass::Keyword,
 
         lexer::STATIC | lexer::IMPLEMENTS | lexer::PURE | lexer::ANY | lexer::SELF => {
-            match spans.iter_contains(&span).next() {
-                Some((_, Node::Name)) => TokenClass::Name,
-                _ => TokenClass::Keyword,
+            if let Some(spans) = spans {
+                match spans.iter_contains(&span).first() {
+                    Some((_, Node::Name)) => TokenClass::Name(NameClass::Generic),
+                    _ => TokenClass::Keyword,
+                }
+            } else {
+                TokenClass::Keyword
             }
         }
 
@@ -311,7 +378,7 @@ fn get_token_class(sema: &Sema<'_>, spans: &Spans, token: &CommonToken<'_>) -> T
         lexer::IntegerLit => TokenClass::IntLit,
         lexer::FloatLit => TokenClass::FloatLit,
 
-        lexer::Identifier => TokenClass::Name,
+        lexer::Identifier => TokenClass::Name(NameClass::Generic),
         lexer::StringLit => TokenClass::StringLit,
         lexer::CharacterLit => TokenClass::CharLit,
         lexer::BlockComment => TokenClass::BlockComment,
@@ -320,7 +387,34 @@ fn get_token_class(sema: &Sema<'_>, spans: &Spans, token: &CommonToken<'_>) -> T
         lexer::BarePath => TokenClass::Path,
 
         _ => TokenClass::Unknown,
+    };
+
+    'name_class: {
+        if let Some(spans) = spans
+            && let Some(libsl) = source.libsl()
+            && let TokenClass::Name(name_class) = &mut class
+        {
+            let enclosing = spans.iter_contains(&span);
+
+            let mut enclosing = enclosing.iter();
+
+            if !matches!(enclosing.next(), Some((_, Node::Name))) {
+                break 'name_class;
+            }
+
+            match enclosing.next() {
+                Some(&(_, &Node::TyExpr(ty_expr_id)))
+                    if matches!(libsl.ty_exprs[ty_expr_id].kind, ast::TyExprKind::Name(_)) =>
+                {
+                    *name_class = NameClass::Type;
+                }
+
+                _ => {}
+            }
+        }
     }
+
+    class
 }
 
 fn format_token_ansi(
@@ -370,6 +464,61 @@ fn format_token_html(
     })
 }
 
+fn load_file<'ast>(
+    loader: &mut FsFileLoader,
+    libsl: &'ast mut LibSl,
+    path: &str,
+) -> Option<(PathCanonicalName, Source<'ast>)> {
+    let mut import_ctx = ImportCtx::new(libsl, loader);
+
+    // grab the canonical name in case it has syntax errors.
+    let root_canonical_name = import_ctx
+        .loader()
+        .load(path)
+        .ok()
+        .map(|file| file.canonical_name);
+
+    let load_result = import_ctx.load(path);
+
+    match load_result {
+        Ok((file_id, canonical_name)) => {
+            let mut sema = import_ctx.into_sema();
+
+            Some((
+                canonical_name,
+                if sema.analyze(&mut DummyDiagCtx).is_ok() {
+                    Source::Loaded(file_id, sema)
+                } else {
+                    Source::Analyzed(file_id, sema)
+                },
+            ))
+        }
+
+        Err(e) => match root_canonical_name {
+            None => {
+                // could not find the root file, so bail out.
+                let sema = import_ctx.into_sema();
+                let mut diag = PlainDiagCtx::new(sema.libsl);
+                diag.emit(e.to_diag(loader, &sema));
+
+                None
+            }
+
+            Some(root_canonical_name) => {
+                let Some(file_id) = import_ctx.file_id(&root_canonical_name) else {
+                    // the root file exists but could not be parsed.
+                    return Some((root_canonical_name, Source::Found));
+                };
+
+                // the root file has been parsed, but an import could not be resolved.
+                let source = Source::Parsed(file_id, import_ctx.into_libsl());
+
+                Some((root_canonical_name, source))
+            }
+        },
+    }
+}
+
 pub fn highlight(
     path: PathBuf,
     base_dir: Option<PathBuf>,
@@ -402,26 +551,17 @@ pub fn highlight(
         )
     })?;
 
-    let mut import_ctx = ImportCtx::new(&mut libsl, &mut loader);
-    let load_result = import_ctx.load(&path.to_string_lossy());
-    let mut sema = import_ctx.into_sema();
-    let mut diag = PlainDiagCtx::new(sema.libsl);
-
-    let (file_id, canonical_name) = match load_result {
-        Ok(file_id) => file_id,
-
-        Err(e) => {
-            diag.emit(e.to_diag(&loader, &sema));
-
-            return Ok(ExitCode::FAILURE);
-        }
+    let Some((canonical_name, source)) =
+        load_file(&mut loader, &mut libsl, &path.to_string_lossy())
+    else {
+        return Ok(ExitCode::FAILURE);
     };
 
-    if sema.analyze(&mut diag).is_err() {
-        return Ok(ExitCode::FAILURE);
-    }
+    let spans = source
+        .libsl()
+        .zip(source.root_file_id())
+        .map(|(libsl, file_id)| make_span_map(libsl, file_id));
 
-    let spans = make_span_map(sema.libsl, file_id);
     let contents = loader.get(&canonical_name);
     let mut lexer = LibSLLexer::new(InputStream::new(contents));
 
@@ -432,7 +572,8 @@ pub fn highlight(
     while let token = lexer.next_token()
         && token.get_token_type() != TOKEN_EOF
     {
-        let class = get_token_class(&sema, &spans, &token);
+        let class = get_token_class(&source, spans.as_ref(), &token);
+
         match format {
             HighlightOutputFormat::Ansi => {
                 print!("{}", format_token_ansi(&style.ansi, class, &token))

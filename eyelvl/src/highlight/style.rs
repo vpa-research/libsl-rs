@@ -2,18 +2,37 @@ use std::fmt::{self, Display};
 
 use serde::{Deserialize, Deserializer};
 
-use super::TokenClass;
+use super::{NameClass, TokenClass};
 
 #[derive(Deserialize, Debug, Clone)]
 #[serde(rename_all = "kebab-case")]
 #[serde(deny_unknown_fields)]
 #[serde(default)]
+pub struct NameStyle<T> {
+    pub generic: T,
+    pub r#type: T,
+}
+
+impl<T> NameStyle<T> {
+    pub fn for_class(&self, class: NameClass) -> &T {
+        match class {
+            NameClass::Generic => &self.generic,
+            NameClass::Type => &self.r#type,
+        }
+    }
+}
+
+#[derive(Deserialize, Debug, Clone)]
+#[serde(rename_all = "kebab-case")]
+#[serde(deny_unknown_fields)]
+#[serde(default)]
+#[serde(bound = "T: Deserialize<'de>, NameStyle<T>: Deserialize<'de>, Style<T>: Default")]
 pub struct Style<T> {
     pub punctuation: T,
     pub bracket: T,
     pub operator: T,
     pub keyword: T,
-    pub name: T,
+    pub name: NameStyle<T>,
     pub path: T,
     pub string_lit: T,
     pub char_lit: T,
@@ -34,7 +53,7 @@ impl<T> Style<T> {
             TokenClass::Bracket => &self.bracket,
             TokenClass::Operator => &self.operator,
             TokenClass::Keyword => &self.keyword,
-            TokenClass::Name => &self.name,
+            TokenClass::Name(name_class) => self.name.for_class(name_class),
             TokenClass::Path => &self.path,
             TokenClass::StringLit => &self.string_lit,
             TokenClass::CharLit => &self.char_lit,
@@ -291,6 +310,26 @@ impl HtmlStyle {
     }
 }
 
+impl Default for NameStyle<AnsiStyle> {
+    fn default() -> Self {
+        use yansi::Color;
+
+        Self {
+            generic: AnsiStyle::new(),
+            r#type: AnsiStyle::new().with_fg(Color::Fixed(39)),
+        }
+    }
+}
+
+impl Default for NameStyle<HtmlStyle> {
+    fn default() -> Self {
+        Self {
+            generic: HtmlStyle::new(),
+            r#type: HtmlStyle::new(),
+        }
+    }
+}
+
 impl Default for Style<AnsiStyle> {
     fn default() -> Self {
         use yansi::Color;
@@ -300,7 +339,7 @@ impl Default for Style<AnsiStyle> {
             bracket: AnsiStyle::new(),
             operator: AnsiStyle::new().with_fg(Color::Fixed(214)),
             keyword: AnsiStyle::new().with_fg(Color::Fixed(212)).with_bold(),
-            name: AnsiStyle::new(),
+            name: Default::default(),
             path: AnsiStyle::new(),
             string_lit: AnsiStyle::new().with_fg(Color::Fixed(71)).with_bold(),
             char_lit: AnsiStyle::new().with_fg(Color::Fixed(157)),
@@ -323,7 +362,7 @@ impl Default for Style<HtmlStyle> {
             bracket: HtmlStyle::new(),
             operator: HtmlStyle::new().with_style("color: #efa401;"),
             keyword: HtmlStyle::new().with_style("color: #e355b4; font-weight: bold;"),
-            name: HtmlStyle::new(),
+            name: Default::default(),
             path: HtmlStyle::new(),
             string_lit: HtmlStyle::new().with_style("color: #5faf5f; font-weight: bold;"),
             char_lit: HtmlStyle::new().with_style("color: #afffaf;"),

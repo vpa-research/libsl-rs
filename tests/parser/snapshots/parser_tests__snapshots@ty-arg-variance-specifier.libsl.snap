@@ -6,18 +6,18 @@ input_file: tests/parser/test-data/ty-arg-variance-specifier.libsl
 Ok(File(
   loc: Span(
     start: 0,
-    len: 101,
+    len: 102,
     file: "tests/parser/test-data/ty-arg-variance-specifier.libsl",
     line: Some(1),
-    col: None,
+    col: Some(1),
   ),
   header: Some(Header(
     loc: Span(
       start: 0,
-      len: 49,
+      len: 50,
       file: "tests/parser/test-data/ty-arg-variance-specifier.libsl",
       line: Some(1),
-      col: None,
+      col: Some(1),
     ),
     libsl_version: "1.0.0",
     library_name: "ty_arg_variance_specifier",
@@ -29,10 +29,10 @@ Ok(File(
     Decl(
       loc: Span(
         start: 52,
-        len: 48,
+        len: 49,
         file: "tests/parser/test-data/ty-arg-variance-specifier.libsl",
         line: Some(5),
-        col: None,
+        col: Some(1),
       ),
       kind: TyAlias(DeclTyAlias(
         annotations: [],
@@ -40,19 +40,19 @@ Ok(File(
           ty_name: FullName(
             loc: Span(
               start: 62,
-              len: 2,
+              len: 3,
               file: "tests/parser/test-data/ty-arg-variance-specifier.libsl",
               line: Some(5),
-              col: Some(10),
+              col: Some(11),
             ),
             components: [
               Name(
                 loc: Span(
                   start: 62,
-                  len: 2,
+                  len: 3,
                   file: "tests/parser/test-data/ty-arg-variance-specifier.libsl",
                   line: Some(5),
-                  col: Some(10),
+                  col: Some(11),
                 ),
                 name: "Foo",
               ),
@@ -63,28 +63,28 @@ Ok(File(
         ty_expr: TyExpr(
           loc: Span(
             start: 68,
-            len: 31,
+            len: 32,
             file: "tests/parser/test-data/ty-arg-variance-specifier.libsl",
             line: Some(5),
-            col: Some(16),
+            col: Some(17),
           ),
           kind: Name(TyExprName(
             ty_name: FullName(
               loc: Span(
                 start: 68,
-                len: 19,
+                len: 20,
                 file: "tests/parser/test-data/ty-arg-variance-specifier.libsl",
                 line: Some(5),
-                col: Some(16),
+                col: Some(17),
               ),
               components: [
                 Name(
                   loc: Span(
                     start: 68,
-                    len: 19,
+                    len: 20,
                     file: "tests/parser/test-data/ty-arg-variance-specifier.libsl",
                     line: Some(5),
-                    col: Some(16),
+                    col: Some(17),
                   ),
                   name: "HasVarianceSpecifier",
                 ),
@@ -94,28 +94,28 @@ Ok(File(
               TyExpr(Some(Contravariant), TyExpr(
                 loc: Span(
                   start: 92,
-                  len: 6,
+                  len: 7,
                   file: "tests/parser/test-data/ty-arg-variance-specifier.libsl",
                   line: Some(5),
-                  col: Some(40),
+                  col: Some(41),
                 ),
                 kind: Name(TyExprName(
                   ty_name: FullName(
                     loc: Span(
                       start: 92,
-                      len: 6,
+                      len: 7,
                       file: "tests/parser/test-data/ty-arg-variance-specifier.libsl",
                       line: Some(5),
-                      col: Some(40),
+                      col: Some(41),
                     ),
                     components: [
                       Name(
                         loc: Span(
                           start: 92,
-                          len: 6,
+                          len: 7,
                           file: "tests/parser/test-data/ty-arg-variance-specifier.libsl",
                           line: Some(5),
-                          col: Some(40),
+                          col: Some(41),
                         ),
                         name: "TypeArg",
                       ),

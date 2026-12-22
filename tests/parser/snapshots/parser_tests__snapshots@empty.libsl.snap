@@ -9,7 +9,7 @@ Ok(File(
     len: 0,
     file: "tests/parser/test-data/empty.libsl",
     line: Some(1),
-    col: None,
+    col: Some(1),
   ),
   header: None,
   decls: [],

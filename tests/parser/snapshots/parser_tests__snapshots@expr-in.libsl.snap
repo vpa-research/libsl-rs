@@ -6,18 +6,18 @@ input_file: tests/parser/test-data/expr-in.libsl
 Ok(File(
   loc: Span(
     start: 0,
-    len: 73,
+    len: 74,
     file: "tests/parser/test-data/expr-in.libsl",
     line: Some(1),
-    col: None,
+    col: Some(1),
   ),
   header: Some(Header(
     loc: Span(
       start: 0,
-      len: 31,
+      len: 32,
       file: "tests/parser/test-data/expr-in.libsl",
       line: Some(1),
-      col: None,
+      col: Some(1),
     ),
     libsl_version: "2.0.0",
     library_name: "expr_in",
@@ -29,10 +29,10 @@ Ok(File(
     Decl(
       loc: Span(
         start: 34,
-        len: 38,
+        len: 39,
         file: "tests/parser/test-data/expr-in.libsl",
         line: Some(5),
-        col: None,
+        col: Some(1),
       ),
       kind: Function(DeclFunction(
         annotations: [],
@@ -42,10 +42,10 @@ Ok(File(
         name: Name(
           loc: Span(
             start: 38,
-            len: 3,
+            len: 4,
             file: "tests/parser/test-data/expr-in.libsl",
             line: Some(5),
-            col: Some(4),
+            col: Some(5),
           ),
           name: "test",
         ),
@@ -59,49 +59,38 @@ Ok(File(
             Stmt(
               loc: Span(
                 start: 51,
-                len: 6,
+                len: 7,
                 file: "tests/parser/test-data/expr-in.libsl",
                 line: Some(6),
-                col: Some(4),
+                col: Some(5),
               ),
               kind: Expr(Expr(
                 loc: Span(
                   start: 51,
-                  len: 5,
+                  len: 6,
                   file: "tests/parser/test-data/expr-in.libsl",
                   line: Some(6),
-                  col: Some(4),
+                  col: Some(5),
                 ),
                 kind: Binary(ExprBinary(
                   lhs: Expr(
                     loc: Span(
                       start: 51,
-                      len: 0,
+                      len: 1,
                       file: "tests/parser/test-data/expr-in.libsl",
                       line: Some(6),
-                      col: Some(4),
+                      col: Some(5),
                     ),
-                    kind: Access(ExprAccess(
-                      access: QualifiedAccess(
+                    kind: Name(ExprName(
+                      name: Name(
                         loc: Span(
                           start: 51,
-                          len: 0,
+                          len: 1,
                           file: "tests/parser/test-data/expr-in.libsl",
                           line: Some(6),
-                          col: Some(4),
+                          col: Some(5),
                         ),
-                        kind: Name(AccessName(
-                          name: Name(
-                            loc: Span(
-                              start: 51,
-                              len: 0,
-                              file: "tests/parser/test-data/expr-in.libsl",
-                              line: Some(6),
-                              col: Some(4),
-                            ),
-                            name: "x",
-                          ),
-                        )),
+                        name: "x",
                       ),
                     )),
                   ),
@@ -109,32 +98,21 @@ Ok(File(
                   rhs: Expr(
                     loc: Span(
                       start: 56,
-                      len: 0,
+                      len: 1,
                       file: "tests/parser/test-data/expr-in.libsl",
                       line: Some(6),
-                      col: Some(9),
+                      col: Some(10),
                     ),
-                    kind: Access(ExprAccess(
-                      access: QualifiedAccess(
+                    kind: Name(ExprName(
+                      name: Name(
                         loc: Span(
                           start: 56,
-                          len: 0,
+                          len: 1,
                           file: "tests/parser/test-data/expr-in.libsl",
                           line: Some(6),
-                          col: Some(9),
+                          col: Some(10),
                         ),
-                        kind: Name(AccessName(
-                          name: Name(
-                            loc: Span(
-                              start: 56,
-                              len: 0,
-                              file: "tests/parser/test-data/expr-in.libsl",
-                              line: Some(6),
-                              col: Some(9),
-                            ),
-                            name: "y",
-                          ),
-                        )),
+                        name: "y",
                       ),
                     )),
                   ),
@@ -144,49 +122,38 @@ Ok(File(
             Stmt(
               loc: Span(
                 start: 63,
-                len: 7,
+                len: 8,
                 file: "tests/parser/test-data/expr-in.libsl",
                 line: Some(7),
-                col: Some(4),
+                col: Some(5),
               ),
               kind: Expr(Expr(
                 loc: Span(
                   start: 63,
-                  len: 6,
+                  len: 7,
                   file: "tests/parser/test-data/expr-in.libsl",
                   line: Some(7),
-                  col: Some(4),
+                  col: Some(5),
                 ),
                 kind: Binary(ExprBinary(
                   lhs: Expr(
                     loc: Span(
                       start: 63,
-                      len: 0,
+                      len: 1,
                       file: "tests/parser/test-data/expr-in.libsl",
                       line: Some(7),
-                      col: Some(4),
+                      col: Some(5),
                     ),
-                    kind: Access(ExprAccess(
-                      access: QualifiedAccess(
+                    kind: Name(ExprName(
+                      name: Name(
                         loc: Span(
                           start: 63,
-                          len: 0,
+                          len: 1,
                           file: "tests/parser/test-data/expr-in.libsl",
                           line: Some(7),
-                          col: Some(4),
+                          col: Some(5),
                         ),
-                        kind: Name(AccessName(
-                          name: Name(
-                            loc: Span(
-                              start: 63,
-                              len: 0,
-                              file: "tests/parser/test-data/expr-in.libsl",
-                              line: Some(7),
-                              col: Some(4),
-                            ),
-                            name: "x",
-                          ),
-                        )),
+                        name: "x",
                       ),
                     )),
                   ),
@@ -194,32 +161,21 @@ Ok(File(
                   rhs: Expr(
                     loc: Span(
                       start: 69,
-                      len: 0,
+                      len: 1,
                       file: "tests/parser/test-data/expr-in.libsl",
                       line: Some(7),
-                      col: Some(10),
+                      col: Some(11),
                     ),
-                    kind: Access(ExprAccess(
-                      access: QualifiedAccess(
+                    kind: Name(ExprName(
+                      name: Name(
                         loc: Span(
                           start: 69,
-                          len: 0,
+                          len: 1,
                           file: "tests/parser/test-data/expr-in.libsl",
                           line: Some(7),
-                          col: Some(10),
+                          col: Some(11),
                         ),
-                        kind: Name(AccessName(
-                          name: Name(
-                            loc: Span(
-                              start: 69,
-                              len: 0,
-                              file: "tests/parser/test-data/expr-in.libsl",
-                              line: Some(7),
-                              col: Some(10),
-                            ),
-                            name: "y",
-                          ),
-                        )),
+                        name: "y",
                       ),
                     )),
                   ),

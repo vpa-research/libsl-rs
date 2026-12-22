@@ -6,18 +6,18 @@ input_file: tests/parser/test-data/contract-pred.libsl
 Ok(File(
   loc: Span(
     start: 0,
-    len: 741,
+    len: 742,
     file: "tests/parser/test-data/contract-pred.libsl",
     line: Some(1),
-    col: None,
+    col: Some(1),
   ),
   header: Some(Header(
     loc: Span(
       start: 0,
-      len: 37,
+      len: 38,
       file: "tests/parser/test-data/contract-pred.libsl",
       line: Some(1),
-      col: None,
+      col: Some(1),
     ),
     libsl_version: "2.0.0",
     library_name: "contract_pred",
@@ -29,10 +29,10 @@ Ok(File(
     Decl(
       loc: Span(
         start: 40,
-        len: 700,
+        len: 701,
         file: "tests/parser/test-data/contract-pred.libsl",
         line: Some(5),
-        col: None,
+        col: Some(1),
       ),
       kind: Function(DeclFunction(
         annotations: [],
@@ -42,10 +42,10 @@ Ok(File(
         name: Name(
           loc: Span(
             start: 44,
-            len: 3,
+            len: 4,
             file: "tests/parser/test-data/contract-pred.libsl",
             line: Some(5),
-            col: Some(4),
+            col: Some(5),
           ),
           name: "test",
         ),
@@ -56,53 +56,41 @@ Ok(File(
         body: Some(FunctionBody(
           contracts: [
             Ensures(ContractEnsures(
-              name: None,
               pred: Pred(
                 loc: Span(
                   start: 94,
-                  len: 7,
+                  len: 8,
                   file: "tests/parser/test-data/contract-pred.libsl",
                   line: Some(7),
-                  col: Some(12),
+                  col: Some(13),
                 ),
                 kind: Expr(Expr(
                   loc: Span(
                     start: 94,
-                    len: 6,
+                    len: 7,
                     file: "tests/parser/test-data/contract-pred.libsl",
                     line: Some(7),
-                    col: Some(12),
+                    col: Some(13),
                   ),
                   kind: Binary(ExprBinary(
                     lhs: Expr(
                       loc: Span(
                         start: 94,
-                        len: 0,
+                        len: 1,
                         file: "tests/parser/test-data/contract-pred.libsl",
                         line: Some(7),
-                        col: Some(12),
+                        col: Some(13),
                       ),
-                      kind: Access(ExprAccess(
-                        access: QualifiedAccess(
+                      kind: Name(ExprName(
+                        name: Name(
                           loc: Span(
                             start: 94,
-                            len: 0,
+                            len: 1,
                             file: "tests/parser/test-data/contract-pred.libsl",
                             line: Some(7),
-                            col: Some(12),
+                            col: Some(13),
                           ),
-                          kind: Name(AccessName(
-                            name: Name(
-                              loc: Span(
-                                start: 94,
-                                len: 0,
-                                file: "tests/parser/test-data/contract-pred.libsl",
-                                line: Some(7),
-                                col: Some(12),
-                              ),
-                              name: "x",
-                            ),
-                          )),
+                          name: "x",
                         ),
                       )),
                     ),
@@ -110,10 +98,10 @@ Ok(File(
                     rhs: Expr(
                       loc: Span(
                         start: 99,
-                        len: 1,
+                        len: 2,
                         file: "tests/parser/test-data/contract-pred.libsl",
                         line: Some(7),
-                        col: Some(17),
+                        col: Some(18),
                       ),
                       kind: PrimitiveLit(ExprPrimitiveLit(
                         lit: Int(I32(10)),
@@ -124,135 +112,134 @@ Ok(File(
               ),
             )),
             Requires(ContractRequires(
-              name: Some(Name(
-                loc: Span(
-                  start: 140,
-                  len: 3,
-                  file: "tests/parser/test-data/contract-pred.libsl",
-                  line: Some(10),
-                  col: Some(13),
-                ),
-                name: "spam",
-              )),
               pred: Pred(
                 loc: Span(
-                  start: 146,
-                  len: 10,
+                  start: 131,
+                  len: 26,
                   file: "tests/parser/test-data/contract-pred.libsl",
                   line: Some(10),
-                  col: Some(19),
+                  col: Some(5),
                 ),
-                kind: Expr(Expr(
-                  loc: Span(
-                    start: 146,
-                    len: 9,
-                    file: "tests/parser/test-data/contract-pred.libsl",
-                    line: Some(10),
-                    col: Some(19),
+                kind: Named(PredNamed(
+                  name: Name(
+                    loc: Span(
+                      start: 140,
+                      len: 4,
+                      file: "tests/parser/test-data/contract-pred.libsl",
+                      line: Some(10),
+                      col: Some(14),
+                    ),
+                    name: "spam",
                   ),
-                  kind: Binary(ExprBinary(
-                    lhs: Expr(
+                  pred: Pred(
+                    loc: Span(
+                      start: 146,
+                      len: 11,
+                      file: "tests/parser/test-data/contract-pred.libsl",
+                      line: Some(10),
+                      col: Some(20),
+                    ),
+                    kind: Expr(Expr(
                       loc: Span(
                         start: 146,
-                        len: 4,
+                        len: 10,
                         file: "tests/parser/test-data/contract-pred.libsl",
                         line: Some(10),
-                        col: Some(19),
+                        col: Some(20),
                       ),
                       kind: Binary(ExprBinary(
                         lhs: Expr(
                           loc: Span(
                             start: 146,
-                            len: 0,
+                            len: 5,
                             file: "tests/parser/test-data/contract-pred.libsl",
                             line: Some(10),
-                            col: Some(19),
+                            col: Some(20),
                           ),
-                          kind: PrimitiveLit(ExprPrimitiveLit(
-                            lit: Int(I32(2)),
+                          kind: Binary(ExprBinary(
+                            lhs: Expr(
+                              loc: Span(
+                                start: 146,
+                                len: 1,
+                                file: "tests/parser/test-data/contract-pred.libsl",
+                                line: Some(10),
+                                col: Some(20),
+                              ),
+                              kind: PrimitiveLit(ExprPrimitiveLit(
+                                lit: Int(I32(2)),
+                              )),
+                            ),
+                            op: Mul,
+                            rhs: Expr(
+                              loc: Span(
+                                start: 150,
+                                len: 1,
+                                file: "tests/parser/test-data/contract-pred.libsl",
+                                line: Some(10),
+                                col: Some(24),
+                              ),
+                              kind: PrimitiveLit(ExprPrimitiveLit(
+                                lit: Int(I32(2)),
+                              )),
+                            ),
                           )),
                         ),
-                        op: Mul,
+                        op: Eq,
                         rhs: Expr(
                           loc: Span(
-                            start: 150,
-                            len: 0,
+                            start: 155,
+                            len: 1,
                             file: "tests/parser/test-data/contract-pred.libsl",
                             line: Some(10),
-                            col: Some(23),
+                            col: Some(29),
                           ),
                           kind: PrimitiveLit(ExprPrimitiveLit(
-                            lit: Int(I32(2)),
+                            lit: Int(I32(4)),
                           )),
                         ),
                       )),
-                    ),
-                    op: Eq,
-                    rhs: Expr(
-                      loc: Span(
-                        start: 155,
-                        len: 0,
-                        file: "tests/parser/test-data/contract-pred.libsl",
-                        line: Some(10),
-                        col: Some(28),
-                      ),
-                      kind: PrimitiveLit(ExprPrimitiveLit(
-                        lit: Int(I32(4)),
-                      )),
-                    ),
-                  )),
+                    )),
+                  ),
                 )),
               ),
             )),
             Ensures(ContractEnsures(
-              name: None,
               pred: Pred(
                 loc: Span(
                   start: 192,
-                  len: 34,
+                  len: 35,
                   file: "tests/parser/test-data/contract-pred.libsl",
                   line: Some(13),
-                  col: Some(12),
+                  col: Some(13),
                 ),
                 kind: If(PredIf(
                   cond: Expr(
                     loc: Span(
                       start: 196,
-                      len: 5,
+                      len: 6,
                       file: "tests/parser/test-data/contract-pred.libsl",
                       line: Some(13),
-                      col: Some(16),
+                      col: Some(17),
                     ),
                     kind: Binary(ExprBinary(
                       lhs: Expr(
                         loc: Span(
                           start: 196,
-                          len: 0,
+                          len: 1,
                           file: "tests/parser/test-data/contract-pred.libsl",
                           line: Some(13),
-                          col: Some(16),
+                          col: Some(17),
                         ),
-                        kind: Access(ExprAccess(
-                          access: QualifiedAccess(
+                        kind: Name(ExprName(
+                          name: Name(
                             loc: Span(
                               start: 196,
-                              len: 0,
+                              len: 1,
                               file: "tests/parser/test-data/contract-pred.libsl",
                               line: Some(13),
-                              col: Some(16),
+                              col: Some(17),
                             ),
-                            kind: Name(AccessName(
-                              name: Name(
-                                loc: Span(
-                                  start: 196,
-                                  len: 0,
-                                  file: "tests/parser/test-data/contract-pred.libsl",
-                                  line: Some(13),
-                                  col: Some(16),
-                                ),
-                                name: "x",
-                              ),
-                            )),
+                            name: "x",
                           ),
                         )),
                       ),
@@ -260,10 +247,10 @@ Ok(File(
                       rhs: Expr(
                         loc: Span(
                           start: 200,
-                          len: 1,
+                          len: 2,
                           file: "tests/parser/test-data/contract-pred.libsl",
                           line: Some(13),
-                          col: Some(20),
+                          col: Some(21),
                         ),
                         kind: PrimitiveLit(ExprPrimitiveLit(
                           lit: Int(I32(10)),
@@ -274,59 +261,48 @@ Ok(File(
                   then_branch: Pred(
                     loc: Span(
                       start: 204,
-                      len: 22,
+                      len: 23,
                       file: "tests/parser/test-data/contract-pred.libsl",
                       line: Some(13),
-                      col: Some(24),
+                      col: Some(25),
                     ),
                     kind: Block(PredBlock(
                       preds: [
                         Pred(
                           loc: Span(
                             start: 214,
-                            len: 6,
+                            len: 7,
                             file: "tests/parser/test-data/contract-pred.libsl",
                             line: Some(14),
-                            col: Some(8),
+                            col: Some(9),
                           ),
                           kind: Expr(Expr(
                             loc: Span(
                               start: 214,
-                              len: 5,
+                              len: 6,
                               file: "tests/parser/test-data/contract-pred.libsl",
                               line: Some(14),
-                              col: Some(8),
+                              col: Some(9),
                             ),
                             kind: Binary(ExprBinary(
                               lhs: Expr(
                                 loc: Span(
                                   start: 214,
-                                  len: 0,
+                                  len: 1,
                                   file: "tests/parser/test-data/contract-pred.libsl",
                                   line: Some(14),
-                                  col: Some(8),
+                                  col: Some(9),
                                 ),
-                                kind: Access(ExprAccess(
-                                  access: QualifiedAccess(
+                                kind: Name(ExprName(
+                                  name: Name(
                                     loc: Span(
                                       start: 214,
-                                      len: 0,
+                                      len: 1,
                                       file: "tests/parser/test-data/contract-pred.libsl",
                                       line: Some(14),
-                                      col: Some(8),
+                                      col: Some(9),
                                     ),
-                                    kind: Name(AccessName(
-                                      name: Name(
-                                        loc: Span(
-                                          start: 214,
-                                          len: 0,
-                                          file: "tests/parser/test-data/contract-pred.libsl",
-                                          line: Some(14),
-                                          col: Some(8),
-                                        ),
-                                        name: "y",
-                                      ),
-                                    )),
+                                    name: "y",
                                   ),
                                 )),
                               ),
@@ -334,10 +310,10 @@ Ok(File(
                               rhs: Expr(
                                 loc: Span(
                                   start: 218,
-                                  len: 1,
+                                  len: 2,
                                   file: "tests/parser/test-data/contract-pred.libsl",
                                   line: Some(14),
-                                  col: Some(12),
+                                  col: Some(13),
                                 ),
                                 kind: PrimitiveLit(ExprPrimitiveLit(
                                   lit: Int(I32(10)),
@@ -354,73 +330,61 @@ Ok(File(
               ),
             )),
             Ensures(ContractEnsures(
-              name: None,
               pred: Pred(
                 loc: Span(
                   start: 265,
-                  len: 473,
+                  len: 474,
                   file: "tests/parser/test-data/contract-pred.libsl",
                   line: Some(18),
-                  col: Some(12),
+                  col: Some(13),
                 ),
                 kind: Block(PredBlock(
                   preds: [
                     Pred(
                       loc: Span(
                         start: 310,
-                        len: 50,
+                        len: 51,
                         file: "tests/parser/test-data/contract-pred.libsl",
                         line: Some(20),
-                        col: Some(8),
+                        col: Some(9),
                       ),
                       kind: Block(PredBlock(
                         preds: [
                           Pred(
                             loc: Span(
                               start: 324,
-                              len: 6,
+                              len: 7,
                               file: "tests/parser/test-data/contract-pred.libsl",
                               line: Some(21),
-                              col: Some(12),
+                              col: Some(13),
                             ),
                             kind: Expr(Expr(
                               loc: Span(
                                 start: 324,
-                                len: 5,
+                                len: 6,
                                 file: "tests/parser/test-data/contract-pred.libsl",
                                 line: Some(21),
-                                col: Some(12),
+                                col: Some(13),
                               ),
                               kind: Binary(ExprBinary(
                                 lhs: Expr(
                                   loc: Span(
                                     start: 324,
-                                    len: 0,
+                                    len: 1,
                                     file: "tests/parser/test-data/contract-pred.libsl",
                                     line: Some(21),
-                                    col: Some(12),
+                                    col: Some(13),
                                   ),
-                                  kind: Access(ExprAccess(
-                                    access: QualifiedAccess(
+                                  kind: Name(ExprName(
+                                    name: Name(
                                       loc: Span(
                                         start: 324,
-                                        len: 0,
+                                        len: 1,
                                         file: "tests/parser/test-data/contract-pred.libsl",
                                         line: Some(21),
-                                        col: Some(12),
+                                        col: Some(13),
                                       ),
-                                      kind: Name(AccessName(
-                                        name: Name(
-                                          loc: Span(
-                                            start: 324,
-                                            len: 0,
-                                            file: "tests/parser/test-data/contract-pred.libsl",
-                                            line: Some(21),
-                                            col: Some(12),
-                                          ),
-                                          name: "x",
-                                        ),
-                                      )),
+                                      name: "x",
                                     ),
                                   )),
                                 ),
@@ -428,10 +392,10 @@ Ok(File(
                                 rhs: Expr(
                                   loc: Span(
                                     start: 328,
-                                    len: 1,
+                                    len: 2,
                                     file: "tests/parser/test-data/contract-pred.libsl",
                                     line: Some(21),
-                                    col: Some(16),
+                                    col: Some(17),
                                   ),
                                   kind: PrimitiveLit(ExprPrimitiveLit(
                                     lit: Int(I32(10)),
@@ -443,49 +407,38 @@ Ok(File(
                           Pred(
                             loc: Span(
                               start: 344,
-                              len: 6,
+                              len: 7,
                               file: "tests/parser/test-data/contract-pred.libsl",
                               line: Some(22),
-                              col: Some(12),
+                              col: Some(13),
                             ),
                             kind: Expr(Expr(
                               loc: Span(
                                 start: 344,
-                                len: 5,
+                                len: 6,
                                 file: "tests/parser/test-data/contract-pred.libsl",
                                 line: Some(22),
-                                col: Some(12),
+                                col: Some(13),
                               ),
                               kind: Binary(ExprBinary(
                                 lhs: Expr(
                                   loc: Span(
                                     start: 344,
-                                    len: 0,
+                                    len: 1,
                                     file: "tests/parser/test-data/contract-pred.libsl",
                                     line: Some(22),
-                                    col: Some(12),
+                                    col: Some(13),
                                   ),
-                                  kind: Access(ExprAccess(
-                                    access: QualifiedAccess(
+                                  kind: Name(ExprName(
+                                    name: Name(
                                       loc: Span(
                                         start: 344,
-                                        len: 0,
+                                        len: 1,
                                         file: "tests/parser/test-data/contract-pred.libsl",
                                         line: Some(22),
-                                        col: Some(12),
+                                        col: Some(13),
                                       ),
-                                      kind: Name(AccessName(
-                                        name: Name(
-                                          loc: Span(
-                                            start: 344,
-                                            len: 0,
-                                            file: "tests/parser/test-data/contract-pred.libsl",
-                                            line: Some(22),
-                                            col: Some(12),
-                                          ),
-                                          name: "y",
-                                        ),
-                                      )),
+                                      name: "y",
                                     ),
                                   )),
                                 ),
@@ -493,10 +446,10 @@ Ok(File(
                                 rhs: Expr(
                                   loc: Span(
                                     start: 348,
-                                    len: 1,
+                                    len: 2,
                                     file: "tests/parser/test-data/contract-pred.libsl",
                                     line: Some(22),
-                                    col: Some(16),
+                                    col: Some(17),
                                   ),
                                   kind: PrimitiveLit(ExprPrimitiveLit(
                                     lit: Int(I32(10)),
@@ -511,68 +464,57 @@ Ok(File(
                     Pred(
                       loc: Span(
                         start: 399,
-                        len: 11,
+                        len: 12,
                         file: "tests/parser/test-data/contract-pred.libsl",
                         line: Some(26),
-                        col: Some(8),
+                        col: Some(9),
                       ),
                       kind: Named(PredNamed(
                         name: Name(
                           loc: Span(
                             start: 399,
-                            len: 2,
+                            len: 3,
                             file: "tests/parser/test-data/contract-pred.libsl",
                             line: Some(26),
-                            col: Some(8),
+                            col: Some(9),
                           ),
                           name: "foo",
                         ),
                         pred: Pred(
                           loc: Span(
                             start: 404,
-                            len: 6,
+                            len: 7,
                             file: "tests/parser/test-data/contract-pred.libsl",
                             line: Some(26),
-                            col: Some(13),
+                            col: Some(14),
                           ),
                           kind: Expr(Expr(
                             loc: Span(
                               start: 404,
-                              len: 5,
+                              len: 6,
                               file: "tests/parser/test-data/contract-pred.libsl",
                               line: Some(26),
-                              col: Some(13),
+                              col: Some(14),
                             ),
                             kind: Binary(ExprBinary(
                               lhs: Expr(
                                 loc: Span(
                                   start: 404,
-                                  len: 0,
+                                  len: 1,
                                   file: "tests/parser/test-data/contract-pred.libsl",
                                   line: Some(26),
-                                  col: Some(13),
+                                  col: Some(14),
                                 ),
-                                kind: Access(ExprAccess(
-                                  access: QualifiedAccess(
+                                kind: Name(ExprName(
+                                  name: Name(
                                     loc: Span(
                                       start: 404,
-                                      len: 0,
+                                      len: 1,
                                       file: "tests/parser/test-data/contract-pred.libsl",
                                       line: Some(26),
-                                      col: Some(13),
+                                      col: Some(14),
                                     ),
-                                    kind: Name(AccessName(
-                                      name: Name(
-                                        loc: Span(
-                                          start: 404,
-                                          len: 0,
-                                          file: "tests/parser/test-data/contract-pred.libsl",
-                                          line: Some(26),
-                                          col: Some(13),
-                                        ),
-                                        name: "x",
-                                      ),
-                                    )),
+                                    name: "x",
                                   ),
                                 )),
                               ),
@@ -580,10 +522,10 @@ Ok(File(
                               rhs: Expr(
                                 loc: Span(
                                   start: 408,
-                                  len: 1,
+                                  len: 2,
                                   file: "tests/parser/test-data/contract-pred.libsl",
                                   line: Some(26),
-                                  col: Some(17),
+                                  col: Some(18),
                                 ),
                                 kind: PrimitiveLit(ExprPrimitiveLit(
                                   lit: Int(I32(10)),
@@ -597,50 +539,39 @@ Ok(File(
                     Pred(
                       loc: Span(
                         start: 446,
-                        len: 49,
+                        len: 50,
                         file: "tests/parser/test-data/contract-pred.libsl",
                         line: Some(29),
-                        col: Some(8),
+                        col: Some(9),
                       ),
                       kind: If(PredIf(
                         cond: Expr(
                           loc: Span(
                             start: 450,
-                            len: 5,
+                            len: 6,
                             file: "tests/parser/test-data/contract-pred.libsl",
                             line: Some(29),
-                            col: Some(12),
+                            col: Some(13),
                           ),
                           kind: Binary(ExprBinary(
                             lhs: Expr(
                               loc: Span(
                                 start: 450,
-                                len: 0,
+                                len: 1,
                                 file: "tests/parser/test-data/contract-pred.libsl",
                                 line: Some(29),
-                                col: Some(12),
+                                col: Some(13),
                               ),
-                              kind: Access(ExprAccess(
-                                access: QualifiedAccess(
+                              kind: Name(ExprName(
+                                name: Name(
                                   loc: Span(
                                     start: 450,
-                                    len: 0,
+                                    len: 1,
                                     file: "tests/parser/test-data/contract-pred.libsl",
                                     line: Some(29),
-                                    col: Some(12),
+                                    col: Some(13),
                                   ),
-                                  kind: Name(AccessName(
-                                    name: Name(
-                                      loc: Span(
-                                        start: 450,
-                                        len: 0,
-                                        file: "tests/parser/test-data/contract-pred.libsl",
-                                        line: Some(29),
-                                        col: Some(12),
-                                      ),
-                                      name: "x",
-                                    ),
-                                  )),
+                                  name: "x",
                                 ),
                               )),
                             ),
@@ -648,10 +579,10 @@ Ok(File(
                             rhs: Expr(
                               loc: Span(
                                 start: 454,
-                                len: 1,
+                                len: 2,
                                 file: "tests/parser/test-data/contract-pred.libsl",
                                 line: Some(29),
-                                col: Some(16),
+                                col: Some(17),
                               ),
                               kind: PrimitiveLit(ExprPrimitiveLit(
                                 lit: Int(I32(10)),
@@ -662,10 +593,10 @@ Ok(File(
                         then_branch: Pred(
                           loc: Span(
                             start: 458,
-                            len: 37,
+                            len: 38,
                             file: "tests/parser/test-data/contract-pred.libsl",
                             line: Some(29),
-                            col: Some(20),
+                            col: Some(21),
                           ),
                           kind: Block(PredBlock(
                             preds: [],
@@ -677,50 +608,39 @@ Ok(File(
                     Pred(
                       loc: Span(
                         start: 550,
-                        len: 123,
+                        len: 124,
                         file: "tests/parser/test-data/contract-pred.libsl",
                         line: Some(34),
-                        col: Some(8),
+                        col: Some(9),
                       ),
                       kind: If(PredIf(
                         cond: Expr(
                           loc: Span(
                             start: 554,
-                            len: 4,
+                            len: 5,
                             file: "tests/parser/test-data/contract-pred.libsl",
                             line: Some(34),
-                            col: Some(12),
+                            col: Some(13),
                           ),
                           kind: Binary(ExprBinary(
                             lhs: Expr(
                               loc: Span(
                                 start: 554,
-                                len: 0,
+                                len: 1,
                                 file: "tests/parser/test-data/contract-pred.libsl",
                                 line: Some(34),
-                                col: Some(12),
+                                col: Some(13),
                               ),
-                              kind: Access(ExprAccess(
-                                access: QualifiedAccess(
+                              kind: Name(ExprName(
+                                name: Name(
                                   loc: Span(
                                     start: 554,
-                                    len: 0,
+                                    len: 1,
                                     file: "tests/parser/test-data/contract-pred.libsl",
                                     line: Some(34),
-                                    col: Some(12),
+                                    col: Some(13),
                                   ),
-                                  kind: Name(AccessName(
-                                    name: Name(
-                                      loc: Span(
-                                        start: 554,
-                                        len: 0,
-                                        file: "tests/parser/test-data/contract-pred.libsl",
-                                        line: Some(34),
-                                        col: Some(12),
-                                      ),
-                                      name: "x",
-                                    ),
-                                  )),
+                                  name: "x",
                                 ),
                               )),
                             ),
@@ -728,10 +648,10 @@ Ok(File(
                             rhs: Expr(
                               loc: Span(
                                 start: 558,
-                                len: 0,
+                                len: 1,
                                 file: "tests/parser/test-data/contract-pred.libsl",
                                 line: Some(34),
-                                col: Some(16),
+                                col: Some(17),
                               ),
                               kind: PrimitiveLit(ExprPrimitiveLit(
                                 lit: Int(I32(0)),
@@ -742,59 +662,48 @@ Ok(File(
                         then_branch: Pred(
                           loc: Span(
                             start: 561,
-                            len: 29,
+                            len: 30,
                             file: "tests/parser/test-data/contract-pred.libsl",
                             line: Some(34),
-                            col: Some(19),
+                            col: Some(20),
                           ),
                           kind: Block(PredBlock(
                             preds: [
                               Pred(
                                 loc: Span(
                                   start: 575,
-                                  len: 5,
+                                  len: 6,
                                   file: "tests/parser/test-data/contract-pred.libsl",
                                   line: Some(35),
-                                  col: Some(12),
+                                  col: Some(13),
                                 ),
                                 kind: Expr(Expr(
                                   loc: Span(
                                     start: 575,
-                                    len: 4,
+                                    len: 5,
                                     file: "tests/parser/test-data/contract-pred.libsl",
                                     line: Some(35),
-                                    col: Some(12),
+                                    col: Some(13),
                                   ),
                                   kind: Binary(ExprBinary(
                                     lhs: Expr(
                                       loc: Span(
                                         start: 575,
-                                        len: 0,
+                                        len: 1,
                                         file: "tests/parser/test-data/contract-pred.libsl",
                                         line: Some(35),
-                                        col: Some(12),
+                                        col: Some(13),
                                       ),
-                                      kind: Access(ExprAccess(
-                                        access: QualifiedAccess(
+                                      kind: Name(ExprName(
+                                        name: Name(
                                           loc: Span(
                                             start: 575,
-                                            len: 0,
+                                            len: 1,
                                             file: "tests/parser/test-data/contract-pred.libsl",
                                             line: Some(35),
-                                            col: Some(12),
+                                            col: Some(13),
                                           ),
-                                          kind: Name(AccessName(
-                                            name: Name(
-                                              loc: Span(
-                                                start: 575,
-                                                len: 0,
-                                                file: "tests/parser/test-data/contract-pred.libsl",
-                                                line: Some(35),
-                                                col: Some(12),
-                                              ),
-                                              name: "y",
-                                            ),
-                                          )),
+                                          name: "y",
                                         ),
                                       )),
                                     ),
@@ -802,10 +711,10 @@ Ok(File(
                                     rhs: Expr(
                                       loc: Span(
                                         start: 579,
-                                        len: 0,
+                                        len: 1,
                                         file: "tests/parser/test-data/contract-pred.libsl",
                                         line: Some(35),
-                                        col: Some(16),
+                                        col: Some(17),
                                       ),
                                       kind: PrimitiveLit(ExprPrimitiveLit(
                                         lit: Int(I32(0)),
@@ -820,50 +729,39 @@ Ok(File(
                         else_branch: Some(Pred(
                           loc: Span(
                             start: 597,
-                            len: 76,
+                            len: 77,
                             file: "tests/parser/test-data/contract-pred.libsl",
                             line: Some(36),
-                            col: Some(15),
+                            col: Some(16),
                           ),
                           kind: If(PredIf(
                             cond: Expr(
                               loc: Span(
                                 start: 601,
-                                len: 4,
+                                len: 5,
                                 file: "tests/parser/test-data/contract-pred.libsl",
                                 line: Some(36),
-                                col: Some(19),
+                                col: Some(20),
                               ),
                               kind: Binary(ExprBinary(
                                 lhs: Expr(
                                   loc: Span(
                                     start: 601,
-                                    len: 0,
+                                    len: 1,
                                     file: "tests/parser/test-data/contract-pred.libsl",
                                     line: Some(36),
-                                    col: Some(19),
+                                    col: Some(20),
                                   ),
-                                  kind: Access(ExprAccess(
-                                    access: QualifiedAccess(
+                                  kind: Name(ExprName(
+                                    name: Name(
                                       loc: Span(
                                         start: 601,
-                                        len: 0,
+                                        len: 1,
                                         file: "tests/parser/test-data/contract-pred.libsl",
                                         line: Some(36),
-                                        col: Some(19),
+                                        col: Some(20),
                                       ),
-                                      kind: Name(AccessName(
-                                        name: Name(
-                                          loc: Span(
-                                            start: 601,
-                                            len: 0,
-                                            file: "tests/parser/test-data/contract-pred.libsl",
-                                            line: Some(36),
-                                            col: Some(19),
-                                          ),
-                                          name: "y",
-                                        ),
-                                      )),
+                                      name: "y",
                                     ),
                                   )),
                                 ),
@@ -871,10 +769,10 @@ Ok(File(
                                 rhs: Expr(
                                   loc: Span(
                                     start: 605,
-                                    len: 0,
+                                    len: 1,
                                     file: "tests/parser/test-data/contract-pred.libsl",
                                     line: Some(36),
-                                    col: Some(23),
+                                    col: Some(24),
                                   ),
                                   kind: PrimitiveLit(ExprPrimitiveLit(
                                     lit: Int(I32(0)),
@@ -885,59 +783,48 @@ Ok(File(
                             then_branch: Pred(
                               loc: Span(
                                 start: 608,
-                                len: 29,
+                                len: 30,
                                 file: "tests/parser/test-data/contract-pred.libsl",
                                 line: Some(36),
-                                col: Some(26),
+                                col: Some(27),
                               ),
                               kind: Block(PredBlock(
                                 preds: [
                                   Pred(
                                     loc: Span(
                                       start: 622,
-                                      len: 5,
+                                      len: 6,
                                       file: "tests/parser/test-data/contract-pred.libsl",
                                       line: Some(37),
-                                      col: Some(12),
+                                      col: Some(13),
                                     ),
                                     kind: Expr(Expr(
                                       loc: Span(
                                         start: 622,
-                                        len: 4,
+                                        len: 5,
                                         file: "tests/parser/test-data/contract-pred.libsl",
                                         line: Some(37),
-                                        col: Some(12),
+                                        col: Some(13),
                                       ),
                                       kind: Binary(ExprBinary(
                                         lhs: Expr(
                                           loc: Span(
                                             start: 622,
-                                            len: 0,
+                                            len: 1,
                                             file: "tests/parser/test-data/contract-pred.libsl",
                                             line: Some(37),
-                                            col: Some(12),
+                                            col: Some(13),
                                           ),
-                                          kind: Access(ExprAccess(
-                                            access: QualifiedAccess(
+                                          kind: Name(ExprName(
+                                            name: Name(
                                               loc: Span(
                                                 start: 622,
-                                                len: 0,
+                                                len: 1,
                                                 file: "tests/parser/test-data/contract-pred.libsl",
                                                 line: Some(37),
-                                                col: Some(12),
+                                                col: Some(13),
                                               ),
-                                              kind: Name(AccessName(
-                                                name: Name(
-                                                  loc: Span(
-                                                    start: 622,
-                                                    len: 0,
-                                                    file: "tests/parser/test-data/contract-pred.libsl",
-                                                    line: Some(37),
-                                                    col: Some(12),
-                                                  ),
-                                                  name: "z",
-                                                ),
-                                              )),
+                                              name: "z",
                                             ),
                                           )),
                                         ),
@@ -945,10 +832,10 @@ Ok(File(
                                         rhs: Expr(
                                           loc: Span(
                                             start: 626,
-                                            len: 0,
+                                            len: 1,
                                             file: "tests/parser/test-data/contract-pred.libsl",
                                             line: Some(37),
-                                            col: Some(16),
+                                            col: Some(17),
                                           ),
                                           kind: PrimitiveLit(ExprPrimitiveLit(
                                             lit: Int(I32(0)),
@@ -963,59 +850,48 @@ Ok(File(
                             else_branch: Some(Pred(
                               loc: Span(
                                 start: 644,
-                                len: 29,
+                                len: 30,
                                 file: "tests/parser/test-data/contract-pred.libsl",
                                 line: Some(38),
-                                col: Some(15),
+                                col: Some(16),
                               ),
                               kind: Block(PredBlock(
                                 preds: [
                                   Pred(
                                     loc: Span(
                                       start: 658,
-                                      len: 5,
+                                      len: 6,
                                       file: "tests/parser/test-data/contract-pred.libsl",
                                       line: Some(39),
-                                      col: Some(12),
+                                      col: Some(13),
                                     ),
                                     kind: Expr(Expr(
                                       loc: Span(
                                         start: 658,
-                                        len: 4,
+                                        len: 5,
                                         file: "tests/parser/test-data/contract-pred.libsl",
                                         line: Some(39),
-                                        col: Some(12),
+                                        col: Some(13),
                                       ),
                                       kind: Binary(ExprBinary(
                                         lhs: Expr(
                                           loc: Span(
                                             start: 658,
-                                            len: 0,
+                                            len: 1,
                                             file: "tests/parser/test-data/contract-pred.libsl",
                                             line: Some(39),
-                                            col: Some(12),
+                                            col: Some(13),
                                           ),
-                                          kind: Access(ExprAccess(
-                                            access: QualifiedAccess(
+                                          kind: Name(ExprName(
+                                            name: Name(
                                               loc: Span(
                                                 start: 658,
-                                                len: 0,
+                                                len: 1,
                                                 file: "tests/parser/test-data/contract-pred.libsl",
                                                 line: Some(39),
-                                                col: Some(12),
+                                                col: Some(13),
                                               ),
-                                              kind: Name(AccessName(
-                                                name: Name(
-                                                  loc: Span(
-                                                    start: 658,
-                                                    len: 0,
-                                                    file: "tests/parser/test-data/contract-pred.libsl",
-                                                    line: Some(39),
-                                                    col: Some(12),
-                                                  ),
-                                                  name: "x",
-                                                ),
-                                              )),
+                                              name: "x",
                                             ),
                                           )),
                                         ),
@@ -1023,10 +899,10 @@ Ok(File(
                                         rhs: Expr(
                                           loc: Span(
                                             start: 662,
-                                            len: 0,
+                                            len: 1,
                                             file: "tests/parser/test-data/contract-pred.libsl",
                                             line: Some(39),
-                                            col: Some(16),
+                                            col: Some(17),
                                           ),
                                           kind: PrimitiveLit(ExprPrimitiveLit(
                                             lit: Int(I32(0)),
@@ -1045,18 +921,18 @@ Ok(File(
                     Pred(
                       loc: Span(
                         start: 717,
-                        len: 15,
+                        len: 16,
                         file: "tests/parser/test-data/contract-pred.libsl",
                         line: Some(43),
-                        col: Some(8),
+                        col: Some(9),
                       ),
                       kind: Decl(Decl(
                         loc: Span(
                           start: 717,
-                          len: 15,
+                          len: 16,
                           file: "tests/parser/test-data/contract-pred.libsl",
                           line: Some(43),
-                          col: Some(8),
+                          col: Some(9),
                         ),
                         kind: Variable(DeclVariable(
                           annotations: [],
@@ -1064,38 +940,38 @@ Ok(File(
                           name: Name(
                             loc: Span(
                               start: 721,
-                              len: 0,
+                              len: 1,
                               file: "tests/parser/test-data/contract-pred.libsl",
                               line: Some(43),
-                              col: Some(12),
+                              col: Some(13),
                             ),
                             name: "x",
                           ),
-                          ty_expr: TyExpr(
+                          ty_expr: Some(TyExpr(
                             loc: Span(
                               start: 724,
-                              len: 2,
+                              len: 3,
                               file: "tests/parser/test-data/contract-pred.libsl",
                               line: Some(43),
-                              col: Some(15),
+                              col: Some(16),
                             ),
                             kind: Name(TyExprName(
                               ty_name: FullName(
                                 loc: Span(
                                   start: 724,
-                                  len: 2,
+                                  len: 3,
                                   file: "tests/parser/test-data/contract-pred.libsl",
                                   line: Some(43),
-                                  col: Some(15),
+                                  col: Some(16),
                                 ),
                                 components: [
                                   Name(
                                     loc: Span(
                                       start: 724,
-                                      len: 2,
+                                      len: 3,
                                       file: "tests/parser/test-data/contract-pred.libsl",
                                       line: Some(43),
-                                      col: Some(15),
+                                      col: Some(16),
                                     ),
                                     name: "int",
                                   ),
@@ -1103,14 +979,14 @@ Ok(File(
                               ),
                               generics: None,
                             )),
-                          ),
+                          )),
                           init: Some(Expr(
                             loc: Span(
                               start: 730,
-                              len: 1,
+                              len: 2,
                               file: "tests/parser/test-data/contract-pred.libsl",
                               line: Some(43),
-                              col: Some(21),
+                              col: Some(22),
                             ),
                             kind: PrimitiveLit(ExprPrimitiveLit(
                               lit: Int(I32(42)),

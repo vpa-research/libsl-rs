@@ -3,4 +3,214 @@ source: tests/parser/main.rs
 description: "// Input file:\nlibsl \"1.0.0\";\n\nlibrary qualified_access_unexpected_call_qualified_access_base;\n\nfun test() {\n    qualified[access].ThisIs(wrong).noreally(yes);\n}\n"
 input_file: tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl
 ---
-Err("encountered a syntax error at L6:35: mismatched input \'.\' expecting {SEMICOLON, \'==\', \'<\', \'>\', \'*\', \'/\', \'%\', \'+\', \'-\', \'!\', \'!=\', \'<=\', \'>=\', \'&\', \'&&\', \'|\', \'||\', \'^\', \'is\', \'as\', \'in\'}")
+Ok(File(
+  loc: Span(
+    start: 0,
+    len: 147,
+    file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+    line: Some(1),
+    col: Some(1),
+  ),
+  header: Some(Header(
+    loc: Span(
+      start: 0,
+      len: 79,
+      file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+      line: Some(1),
+      col: Some(1),
+    ),
+    libsl_version: "1.0.0",
+    library_name: "qualified_access_unexpected_call_qualified_access_base",
+    version: None,
+    language: None,
+    url: None,
+  )),
+  decls: [
+    Decl(
+      loc: Span(
+        start: 81,
+        len: 65,
+        file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+        line: Some(5),
+        col: Some(1),
+      ),
+      kind: Function(DeclFunction(
+        annotations: [],
+        is_static: false,
+        extension_for: None,
+        is_method: false,
+        name: Name(
+          loc: Span(
+            start: 85,
+            len: 4,
+            file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+            line: Some(5),
+            col: Some(5),
+          ),
+          name: "test",
+        ),
+        generics: [],
+        params: [],
+        ret_ty_expr: None,
+        ty_constraints: [],
+        body: Some(FunctionBody(
+          contracts: [],
+          stmts: [
+            Stmt(
+              loc: Span(
+                start: 98,
+                len: 46,
+                file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+                line: Some(6),
+                col: Some(5),
+              ),
+              kind: Expr(Expr(
+                loc: Span(
+                  start: 98,
+                  len: 45,
+                  file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+                  line: Some(6),
+                  col: Some(5),
+                ),
+                kind: Call(ExprCall(
+                  recv: Some(Expr(
+                    loc: Span(
+                      start: 98,
+                      len: 31,
+                      file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+                      line: Some(6),
+                      col: Some(5),
+                    ),
+                    kind: Call(ExprCall(
+                      recv: Some(Expr(
+                        loc: Span(
+                          start: 98,
+                          len: 17,
+                          file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+                          line: Some(6),
+                          col: Some(5),
+                        ),
+                        kind: Index(ExprIndex(
+                          base: Expr(
+                            loc: Span(
+                              start: 98,
+                              len: 9,
+                              file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+                              line: Some(6),
+                              col: Some(5),
+                            ),
+                            kind: Name(ExprName(
+                              name: Name(
+                                loc: Span(
+                                  start: 98,
+                                  len: 9,
+                                  file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+                                  line: Some(6),
+                                  col: Some(5),
+                                ),
+                                name: "qualified",
+                              ),
+                            )),
+                          ),
+                          index: Expr(
+                            loc: Span(
+                              start: 108,
+                              len: 6,
+                              file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+                              line: Some(6),
+                              col: Some(15),
+                            ),
+                            kind: Name(ExprName(
+                              name: Name(
+                                loc: Span(
+                                  start: 108,
+                                  len: 6,
+                                  file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+                                  line: Some(6),
+                                  col: Some(15),
+                                ),
+                                name: "access",
+                              ),
+                            )),
+                          ),
+                        )),
+                      )),
+                      name: Name(
+                        loc: Span(
+                          start: 116,
+                          len: 6,
+                          file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+                          line: Some(6),
+                          col: Some(23),
+                        ),
+                        name: "ThisIs",
+                      ),
+                      generics: None,
+                      args: [
+                        Expr(
+                          loc: Span(
+                            start: 123,
+                            len: 5,
+                            file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+                            line: Some(6),
+                            col: Some(30),
+                          ),
+                          kind: Name(ExprName(
+                            name: Name(
+                              loc: Span(
+                                start: 123,
+                                len: 5,
+                                file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+                                line: Some(6),
+                                col: Some(30),
+                              ),
+                              name: "wrong",
+                            ),
+                          )),
+                        ),
+                      ],
+                    )),
+                  )),
+                  name: Name(
+                    loc: Span(
+                      start: 130,
+                      len: 8,
+                      file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+                      line: Some(6),
+                      col: Some(37),
+                    ),
+                    name: "noreally",
+                  ),
+                  generics: None,
+                  args: [
+                    Expr(
+                      loc: Span(
+                        start: 139,
+                        len: 3,
+                        file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+                        line: Some(6),
+                        col: Some(46),
+                      ),
+                      kind: Name(ExprName(
+                        name: Name(
+                          loc: Span(
+                            start: 139,
+                            len: 3,
+                            file: "tests/parser/test-data/qualified-access-unexpected-call-qualified-access-base.libsl",
+                            line: Some(6),
+                            col: Some(46),
+                          ),
+                          name: "yes",
+                        ),
+                      )),
+                    ),
+                  ],
+                )),
+              )),
+            ),
+          ],
+        )),
+      )),
+    ),
+  ],
+))

@@ -3,4 +3,186 @@ source: tests/parser/main.rs
 description: "// Input file:\nlibsl \"1.0.0\";\n\nlibrary expr_proc_call_qualified_access_automaton;\n\nfun test() {\n    Automaton(Wrong(foo).wrong()).test;\n}\n"
 input_file: tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl
 ---
-Err("encountered a syntax error at L6:33: mismatched input \'.\' expecting {SEMICOLON, \'==\', \'<\', \'>\', \'*\', \'/\', \'%\', \'+\', \'-\', \'!\', \'!=\', \'<=\', \'>=\', \'&\', \'&&\', \'|\', \'||\', \'^\', \'is\', \'as\', \'in\'}")
+Ok(File(
+  loc: Span(
+    start: 0,
+    len: 123,
+    file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+    line: Some(1),
+    col: Some(1),
+  ),
+  header: Some(Header(
+    loc: Span(
+      start: 0,
+      len: 66,
+      file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+      line: Some(1),
+      col: Some(1),
+    ),
+    libsl_version: "1.0.0",
+    library_name: "expr_proc_call_qualified_access_automaton",
+    version: None,
+    language: None,
+    url: None,
+  )),
+  decls: [
+    Decl(
+      loc: Span(
+        start: 68,
+        len: 54,
+        file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+        line: Some(5),
+        col: Some(1),
+      ),
+      kind: Function(DeclFunction(
+        annotations: [],
+        is_static: false,
+        extension_for: None,
+        is_method: false,
+        name: Name(
+          loc: Span(
+            start: 72,
+            len: 4,
+            file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+            line: Some(5),
+            col: Some(5),
+          ),
+          name: "test",
+        ),
+        generics: [],
+        params: [],
+        ret_ty_expr: None,
+        ty_constraints: [],
+        body: Some(FunctionBody(
+          contracts: [],
+          stmts: [
+            Stmt(
+              loc: Span(
+                start: 85,
+                len: 35,
+                file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+                line: Some(6),
+                col: Some(5),
+              ),
+              kind: Expr(Expr(
+                loc: Span(
+                  start: 85,
+                  len: 34,
+                  file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+                  line: Some(6),
+                  col: Some(5),
+                ),
+                kind: Field(ExprField(
+                  base: Expr(
+                    loc: Span(
+                      start: 85,
+                      len: 29,
+                      file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+                      line: Some(6),
+                      col: Some(5),
+                    ),
+                    kind: Call(ExprCall(
+                      recv: None,
+                      name: Name(
+                        loc: Span(
+                          start: 85,
+                          len: 9,
+                          file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+                          line: Some(6),
+                          col: Some(5),
+                        ),
+                        name: "Automaton",
+                      ),
+                      generics: None,
+                      args: [
+                        Expr(
+                          loc: Span(
+                            start: 95,
+                            len: 18,
+                            file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+                            line: Some(6),
+                            col: Some(15),
+                          ),
+                          kind: Call(ExprCall(
+                            recv: Some(Expr(
+                              loc: Span(
+                                start: 95,
+                                len: 10,
+                                file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+                                line: Some(6),
+                                col: Some(15),
+                              ),
+                              kind: Call(ExprCall(
+                                recv: None,
+                                name: Name(
+                                  loc: Span(
+                                    start: 95,
+                                    len: 5,
+                                    file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+                                    line: Some(6),
+                                    col: Some(15),
+                                  ),
+                                  name: "Wrong",
+                                ),
+                                generics: None,
+                                args: [
+                                  Expr(
+                                    loc: Span(
+                                      start: 101,
+                                      len: 3,
+                                      file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+                                      line: Some(6),
+                                      col: Some(21),
+                                    ),
+                                    kind: Name(ExprName(
+                                      name: Name(
+                                        loc: Span(
+                                          start: 101,
+                                          len: 3,
+                                          file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+                                          line: Some(6),
+                                          col: Some(21),
+                                        ),
+                                        name: "foo",
+                                      ),
+                                    )),
+                                  ),
+                                ],
+                              )),
+                            )),
+                            name: Name(
+                              loc: Span(
+                                start: 106,
+                                len: 5,
+                                file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+                                line: Some(6),
+                                col: Some(26),
+                              ),
+                              name: "wrong",
+                            ),
+                            generics: None,
+                            args: [],
+                          )),
+                        ),
+                      ],
+                    )),
+                  ),
+                  field: Name(
+                    loc: Span(
+                      start: 115,
+                      len: 4,
+                      file: "tests/parser/test-data/expr-proc-call-qualified-access-automaton.libsl",
+                      line: Some(6),
+                      col: Some(35),
+                    ),
+                    name: "test",
+                  ),
+                )),
+              )),
+            ),
+          ],
+        )),
+      )),
+    ),
+  ],
+))

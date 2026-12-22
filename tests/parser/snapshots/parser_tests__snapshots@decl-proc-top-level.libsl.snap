@@ -6,18 +6,18 @@ input_file: tests/parser/test-data/decl-proc-top-level.libsl
 Ok(File(
   loc: Span(
     start: 0,
-    len: 59,
+    len: 60,
     file: "tests/parser/test-data/decl-proc-top-level.libsl",
     line: Some(1),
-    col: None,
+    col: Some(1),
   ),
   header: Some(Header(
     loc: Span(
       start: 0,
-      len: 43,
+      len: 44,
       file: "tests/parser/test-data/decl-proc-top-level.libsl",
       line: Some(1),
-      col: None,
+      col: Some(1),
     ),
     libsl_version: "2.0.0",
     library_name: "decl_proc_top_level",
@@ -29,22 +29,23 @@ Ok(File(
     Decl(
       loc: Span(
         start: 46,
-        len: 12,
+        len: 13,
         file: "tests/parser/test-data/decl-proc-top-level.libsl",
         line: Some(5),
-        col: None,
+        col: Some(1),
       ),
       kind: Proc(DeclProc(
         annotations: [],
         is_pure: false,
+        is_static: false,
         is_method: false,
         name: Name(
           loc: Span(
             start: 51,
-            len: 2,
+            len: 3,
             file: "tests/parser/test-data/decl-proc-top-level.libsl",
             line: Some(5),
-            col: Some(5),
+            col: Some(6),
           ),
           name: "foo",
         ),

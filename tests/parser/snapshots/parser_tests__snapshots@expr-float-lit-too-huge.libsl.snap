@@ -6,18 +6,18 @@ input_file: tests/parser/test-data/expr-float-lit-too-huge.libsl
 Ok(File(
   loc: Span(
     start: 0,
-    len: 935,
+    len: 936,
     file: "tests/parser/test-data/expr-float-lit-too-huge.libsl",
     line: Some(1),
-    col: None,
+    col: Some(1),
   ),
   header: Some(Header(
     loc: Span(
       start: 0,
-      len: 47,
+      len: 48,
       file: "tests/parser/test-data/expr-float-lit-too-huge.libsl",
       line: Some(1),
-      col: None,
+      col: Some(1),
     ),
     libsl_version: "1.0.0",
     library_name: "expr_float_lit_too_huge",
@@ -29,10 +29,10 @@ Ok(File(
     Decl(
       loc: Span(
         start: 50,
-        len: 884,
+        len: 885,
         file: "tests/parser/test-data/expr-float-lit-too-huge.libsl",
         line: Some(5),
-        col: None,
+        col: Some(1),
       ),
       kind: Variable(DeclVariable(
         annotations: [],
@@ -40,38 +40,38 @@ Ok(File(
         name: Name(
           loc: Span(
             start: 54,
-            len: 2,
+            len: 3,
             file: "tests/parser/test-data/expr-float-lit-too-huge.libsl",
             line: Some(5),
-            col: Some(4),
+            col: Some(5),
           ),
           name: "inf",
         ),
-        ty_expr: TyExpr(
+        ty_expr: Some(TyExpr(
           loc: Span(
             start: 59,
-            len: 5,
+            len: 6,
             file: "tests/parser/test-data/expr-float-lit-too-huge.libsl",
             line: Some(5),
-            col: Some(9),
+            col: Some(10),
           ),
           kind: Name(TyExprName(
             ty_name: FullName(
               loc: Span(
                 start: 59,
-                len: 5,
+                len: 6,
                 file: "tests/parser/test-data/expr-float-lit-too-huge.libsl",
                 line: Some(5),
-                col: Some(9),
+                col: Some(10),
               ),
               components: [
                 Name(
                   loc: Span(
                     start: 59,
-                    len: 5,
+                    len: 6,
                     file: "tests/parser/test-data/expr-float-lit-too-huge.libsl",
                     line: Some(5),
-                    col: Some(9),
+                    col: Some(10),
                   ),
                   name: "double",
                 ),
@@ -79,14 +79,14 @@ Ok(File(
             ),
             generics: None,
           )),
-        ),
+        )),
         init: Some(Expr(
           loc: Span(
             start: 68,
-            len: 865,
+            len: 866,
             file: "tests/parser/test-data/expr-float-lit-too-huge.libsl",
             line: Some(5),
-            col: Some(18),
+            col: Some(19),
           ),
           kind: PrimitiveLit(ExprPrimitiveLit(
             lit: Float(F64(inf)),

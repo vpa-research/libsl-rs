@@ -3,4 +3,151 @@ source: tests/parser/main.rs
 description: "// Input file:\nlibsl \"1.0.0\";\n\nlibrary expr_prev_proc_call;\n\nfun test() {\n    Automaton(foo).procCall()';\n}\n"
 input_file: tests/parser/test-data/expr-prev-proc-call.libsl
 ---
-Err("encountered a syntax error at L6:29: extraneous input \'\'\' expecting SEMICOLON")
+Ok(File(
+  loc: Span(
+    start: 0,
+    len: 93,
+    file: "tests/parser/test-data/expr-prev-proc-call.libsl",
+    line: Some(1),
+    col: Some(1),
+  ),
+  header: Some(Header(
+    loc: Span(
+      start: 0,
+      len: 44,
+      file: "tests/parser/test-data/expr-prev-proc-call.libsl",
+      line: Some(1),
+      col: Some(1),
+    ),
+    libsl_version: "1.0.0",
+    library_name: "expr_prev_proc_call",
+    version: None,
+    language: None,
+    url: None,
+  )),
+  decls: [
+    Decl(
+      loc: Span(
+        start: 46,
+        len: 46,
+        file: "tests/parser/test-data/expr-prev-proc-call.libsl",
+        line: Some(5),
+        col: Some(1),
+      ),
+      kind: Function(DeclFunction(
+        annotations: [],
+        is_static: false,
+        extension_for: None,
+        is_method: false,
+        name: Name(
+          loc: Span(
+            start: 50,
+            len: 4,
+            file: "tests/parser/test-data/expr-prev-proc-call.libsl",
+            line: Some(5),
+            col: Some(5),
+          ),
+          name: "test",
+        ),
+        generics: [],
+        params: [],
+        ret_ty_expr: None,
+        ty_constraints: [],
+        body: Some(FunctionBody(
+          contracts: [],
+          stmts: [
+            Stmt(
+              loc: Span(
+                start: 63,
+                len: 27,
+                file: "tests/parser/test-data/expr-prev-proc-call.libsl",
+                line: Some(6),
+                col: Some(5),
+              ),
+              kind: Expr(Expr(
+                loc: Span(
+                  start: 63,
+                  len: 26,
+                  file: "tests/parser/test-data/expr-prev-proc-call.libsl",
+                  line: Some(6),
+                  col: Some(5),
+                ),
+                kind: Prev(ExprPrev(
+                  base: Expr(
+                    loc: Span(
+                      start: 63,
+                      len: 25,
+                      file: "tests/parser/test-data/expr-prev-proc-call.libsl",
+                      line: Some(6),
+                      col: Some(5),
+                    ),
+                    kind: Call(ExprCall(
+                      recv: Some(Expr(
+                        loc: Span(
+                          start: 63,
+                          len: 14,
+                          file: "tests/parser/test-data/expr-prev-proc-call.libsl",
+                          line: Some(6),
+                          col: Some(5),
+                        ),
+                        kind: Call(ExprCall(
+                          recv: None,
+                          name: Name(
+                            loc: Span(
+                              start: 63,
+                              len: 9,
+                              file: "tests/parser/test-data/expr-prev-proc-call.libsl",
+                              line: Some(6),
+                              col: Some(5),
+                            ),
+                            name: "Automaton",
+                          ),
+                          generics: None,
+                          args: [
+                            Expr(
+                              loc: Span(
+                                start: 73,
+                                len: 3,
+                                file: "tests/parser/test-data/expr-prev-proc-call.libsl",
+                                line: Some(6),
+                                col: Some(15),
+                              ),
+                              kind: Name(ExprName(
+                                name: Name(
+                                  loc: Span(
+                                    start: 73,
+                                    len: 3,
+                                    file: "tests/parser/test-data/expr-prev-proc-call.libsl",
+                                    line: Some(6),
+                                    col: Some(15),
+                                  ),
+                                  name: "foo",
+                                ),
+                              )),
+                            ),
+                          ],
+                        )),
+                      )),
+                      name: Name(
+                        loc: Span(
+                          start: 78,
+                          len: 8,
+                          file: "tests/parser/test-data/expr-prev-proc-call.libsl",
+                          line: Some(6),
+                          col: Some(20),
+                        ),
+                        name: "procCall",
+                      ),
+                      generics: None,
+                      args: [],
+                    )),
+                  ),
+                )),
+              )),
+            ),
+          ],
+        )),
+      )),
+    ),
+  ],
+))

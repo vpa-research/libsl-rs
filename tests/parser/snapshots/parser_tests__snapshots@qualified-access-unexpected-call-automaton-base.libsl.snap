@@ -3,4 +3,207 @@ source: tests/parser/main.rs
 description: "// Input file:\nlibsl \"1.0.0\";\n\nlibrary qualified_access_unexpected_call_automaton_base;\n\nfun test() {\n    AutomatonBase(foo).ThisIs(wrong).noreally(yes);\n}\n"
 input_file: tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl
 ---
-Err("encountered a syntax error at L6:36: mismatched input \'.\' expecting {SEMICOLON, \'==\', \'<\', \'>\', \'*\', \'/\', \'%\', \'+\', \'-\', \'!\', \'!=\', \'<=\', \'>=\', \'&\', \'&&\', \'|\', \'||\', \'^\', \'is\', \'as\', \'in\'}")
+Ok(File(
+  loc: Span(
+    start: 0,
+    len: 141,
+    file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+    line: Some(1),
+    col: Some(1),
+  ),
+  header: Some(Header(
+    loc: Span(
+      start: 0,
+      len: 72,
+      file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+      line: Some(1),
+      col: Some(1),
+    ),
+    libsl_version: "1.0.0",
+    library_name: "qualified_access_unexpected_call_automaton_base",
+    version: None,
+    language: None,
+    url: None,
+  )),
+  decls: [
+    Decl(
+      loc: Span(
+        start: 74,
+        len: 66,
+        file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+        line: Some(5),
+        col: Some(1),
+      ),
+      kind: Function(DeclFunction(
+        annotations: [],
+        is_static: false,
+        extension_for: None,
+        is_method: false,
+        name: Name(
+          loc: Span(
+            start: 78,
+            len: 4,
+            file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+            line: Some(5),
+            col: Some(5),
+          ),
+          name: "test",
+        ),
+        generics: [],
+        params: [],
+        ret_ty_expr: None,
+        ty_constraints: [],
+        body: Some(FunctionBody(
+          contracts: [],
+          stmts: [
+            Stmt(
+              loc: Span(
+                start: 91,
+                len: 47,
+                file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+                line: Some(6),
+                col: Some(5),
+              ),
+              kind: Expr(Expr(
+                loc: Span(
+                  start: 91,
+                  len: 46,
+                  file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+                  line: Some(6),
+                  col: Some(5),
+                ),
+                kind: Call(ExprCall(
+                  recv: Some(Expr(
+                    loc: Span(
+                      start: 91,
+                      len: 32,
+                      file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+                      line: Some(6),
+                      col: Some(5),
+                    ),
+                    kind: Call(ExprCall(
+                      recv: Some(Expr(
+                        loc: Span(
+                          start: 91,
+                          len: 18,
+                          file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+                          line: Some(6),
+                          col: Some(5),
+                        ),
+                        kind: Call(ExprCall(
+                          recv: None,
+                          name: Name(
+                            loc: Span(
+                              start: 91,
+                              len: 13,
+                              file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+                              line: Some(6),
+                              col: Some(5),
+                            ),
+                            name: "AutomatonBase",
+                          ),
+                          generics: None,
+                          args: [
+                            Expr(
+                              loc: Span(
+                                start: 105,
+                                len: 3,
+                                file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+                                line: Some(6),
+                                col: Some(19),
+                              ),
+                              kind: Name(ExprName(
+                                name: Name(
+                                  loc: Span(
+                                    start: 105,
+                                    len: 3,
+                                    file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+                                    line: Some(6),
+                                    col: Some(19),
+                                  ),
+                                  name: "foo",
+                                ),
+                              )),
+                            ),
+                          ],
+                        )),
+                      )),
+                      name: Name(
+                        loc: Span(
+                          start: 110,
+                          len: 6,
+                          file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+                          line: Some(6),
+                          col: Some(24),
+                        ),
+                        name: "ThisIs",
+                      ),
+                      generics: None,
+                      args: [
+                        Expr(
+                          loc: Span(
+                            start: 117,
+                            len: 5,
+                            file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+                            line: Some(6),
+                            col: Some(31),
+                          ),
+                          kind: Name(ExprName(
+                            name: Name(
+                              loc: Span(
+                                start: 117,
+                                len: 5,
+                                file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+                                line: Some(6),
+                                col: Some(31),
+                              ),
+                              name: "wrong",
+                            ),
+                          )),
+                        ),
+                      ],
+                    )),
+                  )),
+                  name: Name(
+                    loc: Span(
+                      start: 124,
+                      len: 8,
+                      file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+                      line: Some(6),
+                      col: Some(38),
+                    ),
+                    name: "noreally",
+                  ),
+                  generics: None,
+                  args: [
+                    Expr(
+                      loc: Span(
+                        start: 133,
+                        len: 3,
+                        file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+                        line: Some(6),
+                        col: Some(47),
+                      ),
+                      kind: Name(ExprName(
+                        name: Name(
+                          loc: Span(
+                            start: 133,
+                            len: 3,
+                            file: "tests/parser/test-data/qualified-access-unexpected-call-automaton-base.libsl",
+                            line: Some(6),
+                            col: Some(47),
+                          ),
+                          name: "yes",
+                        ),
+                      )),
+                    ),
+                  ],
+                )),
+              )),
+            ),
+          ],
+        )),
+      )),
+    ),
+  ],
+))

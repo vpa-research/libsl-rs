@@ -6,18 +6,18 @@ input_file: tests/parser/test-data/import-include.libsl
 Ok(File(
   loc: Span(
     start: 0,
-    len: 76,
+    len: 77,
     file: "tests/parser/test-data/import-include.libsl",
     line: Some(1),
-    col: None,
+    col: Some(1),
   ),
   header: Some(Header(
     loc: Span(
       start: 0,
-      len: 37,
+      len: 38,
       file: "tests/parser/test-data/import-include.libsl",
       line: Some(1),
-      col: None,
+      col: Some(1),
     ),
     libsl_version: "1.0.0",
     library_name: "test_imp_incl",
@@ -29,10 +29,10 @@ Ok(File(
     Decl(
       loc: Span(
         start: 40,
-        len: 18,
+        len: 19,
         file: "tests/parser/test-data/import-include.libsl",
         line: Some(5),
-        col: None,
+        col: Some(1),
       ),
       kind: Import(DeclImport(
         path: "hello_world",
@@ -41,10 +41,10 @@ Ok(File(
     Decl(
       loc: Span(
         start: 60,
-        len: 15,
+        len: 16,
         file: "tests/parser/test-data/import-include.libsl",
         line: Some(6),
-        col: None,
+        col: Some(1),
       ),
       kind: Include(DeclInclude(
         path: "foo_bar",

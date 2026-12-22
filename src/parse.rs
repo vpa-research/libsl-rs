@@ -374,6 +374,8 @@ impl<'a> AstConstructor<'a> {
             start: start.start as usize,
             len: usize::try_from(stop.stop)
                 .ok()
+                // .stop points to the index of the last included byte.
+                .and_then(|stop| stop.checked_add(1))
                 .and_then(|stop| Some(stop.saturating_sub(start.start.try_into().ok()?)))
                 .unwrap_or(0),
             file_id: self.file_id,

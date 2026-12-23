@@ -10,10 +10,5 @@ crate-type = ["cdylib"]
 wasm-minimal-protocol = "0.2"
 ciborium = "0.2"
 serde = { version = "1.0", features = ["derive"] }
-
-[profile.release]
-lto = true
-strip = true
-opt-level = "z"
-codegen-units = 1
-panic = "abort"
+eyelvl.workspace = true
+libsl.workspace = true

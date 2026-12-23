@@ -1035,6 +1035,8 @@ name = "typst-libsl-highlight"
 version = "0.1.0"
 dependencies = [
  "ciborium",
+ "eyelvl",
+ "libsl",
  "serde",
  "wasm-minimal-protocol",
 ]

@@ -1,6 +1,6 @@
 //! A diagnostics module for reporting information during analyses.
 
-use std::fmt::Display;
+use std::fmt::{self, Display};
 
 use crate::LibSl;
 use crate::loc::Loc;
@@ -254,59 +254,70 @@ impl<'a> PlainDiagCtx<'a> {
     pub fn new(libsl: &'a LibSl) -> Self {
         Self { libsl }
     }
+
+    /// Formats a diagnostic for output.
+    pub fn display_diag(&self, diag: &Diag) -> impl Display {
+        fmt::from_fn(|f| {
+            fn print_loc(f: &mut fmt::Formatter<'_>, libsl: &LibSl, loc: &Loc) -> fmt::Result {
+                match loc {
+                    Loc::Synthetic => write!(f, "in <built-in>"),
+
+                    Loc::Span(span) => {
+                        write!(f, "in {file}", file = libsl.filename_by_id(span.file_id))?;
+
+                        if let Some(l) = span.line {
+                            write!(f, ":L{l}")?;
+                        }
+
+                        if let Some(c) = span.col
+                            && span.line.is_some()
+                        {
+                            write!(f, ":{c}")?;
+                        }
+
+                        Ok(())
+                    }
+                }
+            }
+
+            match diag.level {
+                Level::Err => write!(f, "error")?,
+                Level::Warn => write!(f, "warning")?,
+            };
+
+            if let Some(loc) = &diag.loc {
+                write!(f, " ")?;
+                print_loc(f, self.libsl, loc)?;
+            }
+
+            writeln!(f, ": {}", diag.msg)?;
+
+            for label in &diag.labels {
+                let Some(msg) = &label.msg else {
+                    continue;
+                };
+
+                write!(f, "  ")?;
+                print_loc(f, self.libsl, &label.loc)?;
+                writeln!(f, ": {msg}")?;
+            }
+
+            for note in &diag.notes {
+                let mut lines = note.lines();
+                writeln!(f, "  note: {}", lines.next().unwrap_or_default())?;
+
+                for line in lines {
+                    writeln!(f, "    {line}")?;
+                }
+            }
+
+            Ok(())
+        })
+    }
 }
 
 impl DiagCtx for PlainDiagCtx<'_> {
     fn emit(&mut self, diag: Diag) {
-        fn print_loc(libsl: &LibSl, loc: &Loc) {
-            match loc {
-                Loc::Synthetic => eprint!("in <built-in>"),
-
-                Loc::Span(span) => {
-                    eprint!("in {file}", file = libsl.filename_by_id(span.file_id));
-
-                    if let Some(l) = span.line {
-                        eprint!(":L{l}");
-                    }
-
-                    if let Some(c) = span.col
-                        && span.line.is_some()
-                    {
-                        eprint!(":{c}");
-                    }
-                }
-            }
-        }
-
-        match diag.level {
-            Level::Err => eprint!("error"),
-            Level::Warn => eprint!("warning"),
-        };
-
-        if let Some(loc) = &diag.loc {
-            eprint!(" ");
-            print_loc(self.libsl, loc);
-        }
-
-        eprintln!(": {}", diag.msg);
-
-        for label in &diag.labels {
-            let Some(msg) = &label.msg else {
-                continue;
-            };
-
-            eprint!("  ");
-            print_loc(self.libsl, &label.loc);
-            eprintln!(": {msg}");
-        }
-
-        for note in &diag.notes {
-            let mut lines = note.lines();
-            eprintln!("  note: {}", lines.next().unwrap_or_default());
-
-            for line in lines {
-                eprintln!("    {line}");
-            }
-        }
+        eprint!("{}", self.display_diag(&diag));
     }
 }

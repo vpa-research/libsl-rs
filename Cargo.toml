@@ -2,6 +2,10 @@
 members = ["eyelvl", "libsl-derive", "typst-libsl-highlight"]
 exclude = ["tool/antlr4-rust-target/runtime/Rust"]
 
+[workspace.dependencies]
+libsl = { path = "." }
+eyelvl = { path = "eyelvl" }
+
 [package]
 name = "libsl"
 version = "0.2.0"
@@ -29,3 +33,12 @@ pathdiff = "0.2.3"
 [[test]]
 name = "parser-tests"
 path = "tests/parser/main.rs"
+
+[profile.typst-plugin]
+inherits = "release"
+
+lto = true
+strip = true
+opt-level = "z"
+codegen-units = 1
+panic = "abort"

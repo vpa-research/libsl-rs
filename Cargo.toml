@@ -1,5 +1,5 @@
 [workspace]
-members = ["eyelvl", "libsl-derive"]
+members = ["eyelvl", "libsl-derive", "typst-libsl-highlight"]
 exclude = ["tool/antlr4-rust-target/runtime/Rust"]
 
 [package]

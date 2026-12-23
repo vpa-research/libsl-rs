@@ -1,8 +1,7 @@
 use std::fmt::{self, Display};
 
+use eyelvl::classify::{NameClass, TokenClass};
 use serde::{Deserialize, Deserializer};
-
-use super::{NameClass, TokenClass};
 
 #[derive(Deserialize, Debug, Clone)]
 #[serde(rename_all = "kebab-case")]
@@ -353,7 +352,10 @@ impl Default for Style<AnsiStyle> {
             line_comment: AnsiStyle::new().with_fg(Color::Fixed(246)).with_italic(),
             block_comment: AnsiStyle::new().with_fg(Color::Fixed(246)).with_italic(),
             unknown: AnsiStyle::new(),
-            invalid: AnsiStyle::new().with_fg(Color::Fixed(196)).with_bold().with_underline(),
+            invalid: AnsiStyle::new()
+                .with_fg(Color::Fixed(196))
+                .with_bold()
+                .with_underline(),
         }
     }
 }

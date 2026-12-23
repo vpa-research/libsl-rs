@@ -21,11 +21,11 @@ use similar::{ChangeTag, TextDiff};
 use yansi::{Paint, Style};
 
 mod args;
-mod highlight;
 mod regenerate_grammar;
+mod highlight;
 
-use highlight::highlight;
-use regenerate_grammar::regenerate_grammar;
+use crate::highlight::highlight;
+use crate::regenerate_grammar::regenerate_grammar;
 
 #[derive(Default)]
 struct PrintListener {

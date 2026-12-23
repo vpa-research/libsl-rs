@@ -2019,6 +2019,8 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
         let def_id = self.sema.name_res.decl_defs[decl_id];
         let param_scope_id = self.def::<DefAnnotation>(def_id).param_scope_id;
 
+        self.process_generics(def_id, param_scope_id, &[]);
+
         for (idx, param) in decl.params.iter().enumerate() {
             let param_def_id = self
                 .add_def(

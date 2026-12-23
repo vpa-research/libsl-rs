@@ -139,7 +139,8 @@ use std::any::{Any,TypeId};
 		pub const BlockComment:isize=101; 
 		pub const LineComment:isize=102; 
 		pub const Whitespace:isize=103; 
-		pub const BarePath:isize=104;
+		pub const INVALID:isize=104; 
+		pub const BarePath:isize=105;
 	pub const RULE_file:usize = 0; 
 	pub const RULE_header:usize = 1; 
 	pub const RULE_globalDecl:usize = 2; 
@@ -297,7 +298,7 @@ use std::any::{Any,TypeId};
 		Some("'pure'"), Some("'has'"), Some("'?'"), Some("'cancel'"), Some("'any'"), 
 		Some("'self'"), None, Some("'@'")
 	];
-	pub const _SYMBOLIC_NAMES: [Option<&'static str>;105]  = [
+	pub const _SYMBOLIC_NAMES: [Option<&'static str>;106]  = [
 		None, Some("SEMICOLON"), Some("EQ"), Some("EQ_EQ"), Some("L_BRACE"), Some("R_BRACE"), 
 		Some("L_PAREN"), Some("R_PAREN"), Some("L_BRACKET"), Some("R_BRACKET"), 
 		Some("DOT"), Some("COLON"), Some("COMMA"), Some("ARROW"), Some("L_ANGLE"), 
@@ -319,7 +320,7 @@ use std::any::{Any,TypeId};
 		Some("STATIC"), Some("PURE"), Some("HAS"), Some("QUESTION"), Some("CANCEL"), 
 		Some("ANY"), Some("SELF"), Some("IntegerLit"), Some("AT"), Some("FloatLit"), 
 		Some("Identifier"), Some("StringLit"), Some("CharacterLit"), Some("BlockComment"), 
-		Some("LineComment"), Some("Whitespace"), Some("BarePath")
+		Some("LineComment"), Some("Whitespace"), Some("INVALID"), Some("BarePath")
 	];
 
 	static _shared_context_cache: LazyLock<Arc<PredictionContextCache>> = LazyLock::new(||
@@ -28690,7 +28691,7 @@ static _decision_to_DFA: LazyLock<Arc<Vec<antlr_rust::RwLock<DFA>>>> = LazyLock:
 });
 
 const _serializedATN: &'static [isize] = &[
-    4,1,104,1418,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,6,
+    4,1,105,1418,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,6,
     2,7,7,7,2,8,7,8,2,9,7,9,2,10,7,10,2,11,7,11,2,12,7,12,2,13,7,13,2,14,
     7,14,2,15,7,15,2,16,7,16,2,17,7,17,2,18,7,18,2,19,7,19,2,20,7,20,2,21,
     7,21,2,22,7,22,2,23,7,23,2,24,7,24,2,25,7,25,2,26,7,26,2,27,7,27,2,28,
@@ -28856,7 +28857,7 @@ const _serializedATN: &'static [isize] = &[
     0,0,261,258,1,0,0,0,261,259,1,0,0,0,261,260,1,0,0,0,262,5,1,0,0,0,263,
     264,5,43,0,0,264,265,3,10,5,0,265,266,5,1,0,0,266,7,1,0,0,0,267,268,
     5,44,0,0,268,269,3,10,5,0,269,270,5,1,0,0,270,9,1,0,0,0,271,274,5,99,
-    0,0,272,274,5,104,0,0,273,271,1,0,0,0,273,272,1,0,0,0,274,11,1,0,0,0,
+    0,0,272,274,5,105,0,0,273,271,1,0,0,0,273,272,1,0,0,0,274,11,1,0,0,0,
     275,276,5,52,0,0,276,280,5,4,0,0,277,279,3,14,7,0,278,277,1,0,0,0,279,
     282,1,0,0,0,280,278,1,0,0,0,280,281,1,0,0,0,281,283,1,0,0,0,282,280,
     1,0,0,0,283,284,5,5,0,0,284,13,1,0,0,0,285,287,3,128,64,0,286,285,1,

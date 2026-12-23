@@ -206,6 +206,7 @@ enum TokenClass {
     LineComment,
     BlockComment,
     Unknown,
+    Invalid,
 }
 
 enum Source<'ast> {
@@ -385,6 +386,8 @@ fn get_token_class(
         lexer::LineComment => TokenClass::LineComment,
         lexer::Whitespace => TokenClass::Whitespace,
         lexer::BarePath => TokenClass::Path,
+
+        lexer::INVALID => TokenClass::Invalid,
 
         _ => TokenClass::Unknown,
     };

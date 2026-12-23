@@ -44,6 +44,7 @@ pub struct Style<T> {
     pub line_comment: T,
     pub block_comment: T,
     pub unknown: T,
+    pub invalid: T,
 }
 
 impl<T> Style<T> {
@@ -65,6 +66,7 @@ impl<T> Style<T> {
             TokenClass::LineComment => &self.line_comment,
             TokenClass::BlockComment => &self.block_comment,
             TokenClass::Unknown => &self.unknown,
+            TokenClass::Invalid => &self.invalid,
         }
     }
 }
@@ -351,6 +353,7 @@ impl Default for Style<AnsiStyle> {
             line_comment: AnsiStyle::new().with_fg(Color::Fixed(246)).with_italic(),
             block_comment: AnsiStyle::new().with_fg(Color::Fixed(246)).with_italic(),
             unknown: AnsiStyle::new(),
+            invalid: AnsiStyle::new().with_fg(Color::Fixed(196)).with_bold().with_underline(),
         }
     }
 }
@@ -374,6 +377,7 @@ impl Default for Style<HtmlStyle> {
             line_comment: HtmlStyle::new().with_style("color: #494949;"),
             block_comment: HtmlStyle::new().with_style("color: #494949;"),
             unknown: HtmlStyle::new(),
+            invalid: HtmlStyle::new().with_style("color: #fff; font-weight: bold;"),
         }
     }
 }

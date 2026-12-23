@@ -10,6 +10,7 @@ use antlr_rust::common_token_stream::CommonTokenStream;
 use antlr_rust::error_listener::ErrorListener;
 use antlr_rust::errors::ANTLRError;
 use antlr_rust::parser_rule_context::ParserRuleContext;
+use antlr_rust::recognizer::Recognizer;
 use antlr_rust::token::{CommonToken, Token};
 use antlr_rust::token_factory::TokenFactory;
 use antlr_rust::tree::{ParseTree, TerminalNode};
@@ -266,7 +267,7 @@ impl ErrorCollector {
     }
 }
 
-impl<'input, T: Parser<'input>> ErrorListener<'input, T> for ErrorCollector {
+impl<'input, T: Recognizer<'input>> ErrorListener<'input, T> for ErrorCollector {
     fn syntax_error(
         &self,
         _recognizer: &T,
@@ -315,13 +316,15 @@ impl LibSl {
     pub fn parse_file(&mut self, file_name: String, contents: &str) -> Result<FileId, ParseError> {
         let ctor = AstConstructor::new(self, file_name.clone());
         let file_id = ctor.file_id;
+        let (error_listener, errors) = ErrorCollector::new(file_id);
 
         let input_stream = InputStream::new(contents);
-        let lexer = LibSLLexer::new(input_stream);
+        let mut lexer = LibSLLexer::new(input_stream);
+        lexer.remove_error_listeners();
+        lexer.add_error_listener(Box::new(error_listener.clone()));
         let token_stream = CommonTokenStream::new(lexer);
         let mut parser = LibSLParser::new(token_stream);
         parser.remove_error_listeners();
-        let (error_listener, errors) = ErrorCollector::new(file_id);
         parser.add_error_listener(Box::new(error_listener));
 
         let tree = match parser.file() {

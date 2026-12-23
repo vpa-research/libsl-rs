@@ -564,6 +564,7 @@ pub fn highlight(
 
     let contents = loader.get(&canonical_name);
     let mut lexer = LibSLLexer::new(InputStream::new(contents));
+    lexer.remove_error_listeners();
 
     if matches!(format, HighlightOutputFormat::Html) {
         print!("<pre>");

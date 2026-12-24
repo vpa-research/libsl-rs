@@ -938,6 +938,9 @@ struct Pass<'ast, 's, D> {
     diag: &'s mut D,
     result: Result,
 
+    // type alias decls we're in the middle of tycking (to detect cycles).
+    aliases_in_progress: Vec<DefId>,
+
     // memoized overloads of `==` and `!=` for enum values.
     enum_eq_overloads: Option<Vec<BinOpFnSigProvider>>,
     enum_ne_overloads: Option<Vec<BinOpFnSigProvider>>,
@@ -952,6 +955,8 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
             },
             diag,
             result: Ok(()),
+
+            aliases_in_progress: vec![],
 
             enum_eq_overloads: None,
             enum_ne_overloads: None,
@@ -2022,6 +2027,35 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
     ) {
         let def = self.ctx.sema.name_res.def::<DefTyAlias>(def_id);
 
+        if self.aliases_in_progress.contains(&def_id) {
+            let decl = &self.ctx.sema.libsl.decls[def.decl_id];
+            let ast::DeclKind::TyAlias(d) = &decl.kind else {
+                unreachable!()
+            };
+
+            self.result = Err(SemaError);
+            let loc = &self.ctx.sema.libsl.ty_exprs[d.ty_expr].loc;
+            self.diag.emit(
+                Diag::err()
+                    .at(loc.clone())
+                    .with_msg(format!(
+                        "type alias `{}` refers to itself in its definition",
+                        self.ctx.sema.name_res.defs[def_id].name,
+                    ))
+                    .with_label(Label::primary(loc.clone()))
+                    .with_label(Label::secondary(ty_expr.loc.clone()).with_msg("used here"))
+                    .build(),
+            );
+
+            self.ctx
+                .sema
+                .tyck
+                .ty_exprs
+                .insert(ty_expr.id, self.ctx.sema.tyck.builtin.error);
+
+            return;
+        }
+
         // if this method is called during type alias type-checking, we recurse here.
         let ty_alias_ty_id = self.tyck_ty_alias(def.decl_id);
 
@@ -2206,12 +2240,19 @@ impl<'ast, 's, D: DiagCtx> Pass<'ast, 's, D> {
             return ty_id;
         }
 
+        self.aliases_in_progress.push(def_id);
         let decl = &self.ctx.sema.libsl.decls[decl_id];
         let ast::DeclKind::TyAlias(d) = &decl.kind else {
             unreachable!()
         };
+
         let ty_id = self.tyck_ty_expr(d.ty_expr);
         self.ctx.sema.tyck.underlying_tys.insert(def_id, ty_id);
+
+        {
+            let last_def_id = self.aliases_in_progress.pop().unwrap();
+            debug_assert_eq!(def_id, last_def_id);
+        }
 
         ty_id
     }
